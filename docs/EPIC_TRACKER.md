@@ -4,8 +4,8 @@
 **Rule:** Zero AI Drift — All code changes must reference an active Task ID below.
 
 ## Active Task Queue
-- **E1-T1**: MediaMTX Production Configuration & Stream Path Provisioning (`deploy/windows/mediamtx.yml`) — `NOT STARTED`
-- **E1-T2**: Relocatable Media Runtime Resolver & Seamless Loop GStreamer Pipeline Builder (`orchestrator/media/runtime_paths.py`, `orchestrator/media/pipeline_builder.py`, `orchestrator/media/media_prober.py`) — `NOT STARTED`
+- **E1-T1**: MediaMTX Production Configuration & Stream Path Provisioning (`deploy/windows/mediamtx.yml`) — `COMPLETED`
+- **E1-T2**: Relocatable Media Runtime Resolver & Seamless Loop GStreamer Pipeline Builder (`orchestrator/media/runtime_paths.py`, `orchestrator/media/pipeline_builder.py`, `orchestrator/media/media_prober.py`) — `COMPLETED`
 - **E1-T3**: Isolated Per-Stream Worker Process Manager (`orchestrator/media/stream_worker.py`, `orchestrator/media/stream_manager.py`) — `NOT STARTED`
 - **E1-T4**: Lightweight ONVIF Profile S Discovery Responder (`orchestrator/media/onvif_responder.py`) — `NOT STARTED`
 - **E2-T1**: Atomic SQLite WAL Storage & Domain Models (`orchestrator/storage/*`) — `NOT STARTED`

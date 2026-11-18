@@ -1,0 +1,84 @@
+﻿# MediaMTX v1.x Production Configuration — Avigilon RTSP & Access Control Simulator
+# Target VMS: Avigilon Unity Video (On-Prem) & Avigilon Alta Video (Cloud Connector)
+
+###############################################
+# General & Logging
+###############################################
+logLevel: info
+logDestinations: [stdout]
+
+readTimeout: 10s
+writeTimeout: 10s
+# Large write queue prevents keyframe drops on bursty H.264 IDR frames over TCP/UDP
+writeQueueSize: 512
+udpMaxPayloadSize: 1472
+
+###############################################
+# Control API (Localhost Only for Watchdog & Orchestrator)
+###############################################
+api: yes
+apiAddress: 127.0.0.1:9997
+apiEncryption: no
+
+metrics: no
+pprof: no
+
+###############################################
+# RTSP Server (Avigilon Unity & Alta Cloud Connector Ingestion)
+###############################################
+rtsp: yes
+rtspTransports: [udp, multicast, tcp]
+rtspEncryption: "no"
+rtspAddress: :8554
+rtpAddress: :8000
+rtcpAddress: :8001
+rtspAuthMethods: [basic]
+
+###############################################
+# WebRTC Server (Operator Browser Low-Latency Timeline Preview)
+###############################################
+webrtc: yes
+webrtcAddress: :8889
+webrtcEncryption: no
+webrtcLocalUDPAddress: :8189
+webrtcIPsFromInterfaces: yes
+webrtcAdditionalHosts: []
+
+# Disable unused ingestion protocols to minimize attack surface and port conflicts
+rtmp: no
+hls: no
+srt: no
+
+###############################################
+# Authentication & Access Control
+###############################################
+authMethod: internal
+authInternalUsers:
+  # Local GStreamer workers & Orchestrator (loopback only) can publish and query API
+  - user: any
+    pass:
+    ips: ['127.0.0.1', '::1']
+    permissions:
+      - action: publish
+      - action: read
+      - action: playback
+      - action: api
+      - action: metrics
+
+  # LAN clients (Avigilon Unity Server, Alta Cloud Connector, Operator Browsers) can read/playback
+  - user: any
+    pass:
+    ips: []
+    permissions:
+      - action: read
+      - action: playback
+
+###############################################
+# Dynamic Stream Paths
+###############################################
+paths:
+  all_others:
+    source: publisher
+    sourceOnDemand: no
+    overridePublisher: yes
+    maxReaders: 32
