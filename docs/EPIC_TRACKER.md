@@ -15,7 +15,7 @@
 - **E3-T2**: RP2040 Embedded Bridge Firmware (`firmware/card_bridge/*`) — `COMPLETED`
 - **E3-T3**: USB VID:PID + Serial Auto-Discovering Windows Serial Driver (`orchestrator/serial_bridge/bridge_driver.py`) — `COMPLETED`
 - **E4-T1**: FastAPI Control Plane, Hot-Reload Bus & WebSocket Telemetry (`orchestrator/api/*`) — `COMPLETED`
-- **E4-T2**: Operator Web UI — Timeline Scrubber, Credential Editor & Health Dashboard (`web-ui/src/*`) — `NOT STARTED`
+- **E4-T2**: Operator Web UI — Timeline Scrubber, Credential Editor & Health Dashboard (`web-ui/src/*`) — `COMPLETED`
 - **E5-T1**: WinSW Service Manifests, Watchdog Script & PowerShell Hardening (`deploy/windows/*`) — `NOT STARTED`
 - **E5-T2**: PyInstaller Portable Packager & Inno Setup `.exe` Installer Builder (`build/package-release.ps1`, `build/installer.iss`) — `NOT STARTED`
 - **E5-T3**: Automated Unit, Protocol Framing, and Chaos Recovery Test Suite (`tests/*`) — `NOT STARTED`
