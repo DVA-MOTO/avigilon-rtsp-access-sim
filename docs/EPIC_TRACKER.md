@@ -11,9 +11,9 @@
 - **E2-T1**: Atomic SQLite WAL Storage & Domain Models (`orchestrator/storage/*`) — `COMPLETED`
 - **E2-T2**: PTS-Anchored Trigger Engine with Latency Calibration (`orchestrator/scheduler/*`) — `NOT STARTED`
 - **E2-T3**: Self-Recovery Health Supervisor & Win32 Power Keep-Alive (`orchestrator/supervisor/*`) — `NOT STARTED`
-- **E3-T1**: Credential Bit-Packer & Wiegand/OSDP Protocol Codecs (`orchestrator/serial_bridge/codecs.py`) — `NOT STARTED`
+- **E3-T1**: Credential Bit-Packer & Wiegand/OSDP Protocol Codecs (`orchestrator/serial_bridge/codecs.py`) — `COMPLETED`
 - **E3-T2**: RP2040 Embedded Bridge Firmware (`firmware/card_bridge/*`) — `NOT STARTED`
-- **E3-T3**: USB VID:PID + Serial Auto-Discovering Windows Serial Driver (`orchestrator/serial_bridge/bridge_driver.py`) — `NOT STARTED`
+- **E3-T3**: USB VID:PID + Serial Auto-Discovering Windows Serial Driver (`orchestrator/serial_bridge/bridge_driver.py`) — `COMPLETED`
 - **E4-T1**: FastAPI Control Plane, Hot-Reload Bus & WebSocket Telemetry (`orchestrator/api/*`) — `NOT STARTED`
 - **E4-T2**: Operator Web UI — Timeline Scrubber, Credential Editor & Health Dashboard (`web-ui/src/*`) — `NOT STARTED`
 - **E5-T1**: WinSW Service Manifests, Watchdog Script & PowerShell Hardening (`deploy/windows/*`) — `NOT STARTED`
