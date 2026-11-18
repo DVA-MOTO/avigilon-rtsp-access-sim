@@ -9,8 +9,8 @@
 - **E1-T3**: Isolated Per-Stream Worker Process Manager (`orchestrator/media/stream_worker.py`, `orchestrator/media/stream_manager.py`) — `COMPLETED`
 - **E1-T4**: Lightweight ONVIF Profile S Discovery Responder (`orchestrator/media/onvif_responder.py`) — `NOT STARTED`
 - **E2-T1**: Atomic SQLite WAL Storage & Domain Models (`orchestrator/storage/*`) — `COMPLETED`
-- **E2-T2**: PTS-Anchored Trigger Engine with Latency Calibration (`orchestrator/scheduler/*`) — `NOT STARTED`
-- **E2-T3**: Self-Recovery Health Supervisor & Win32 Power Keep-Alive (`orchestrator/supervisor/*`) — `NOT STARTED`
+- **E2-T2**: PTS-Anchored Trigger Engine with Latency Calibration (`orchestrator/scheduler/*`) — `COMPLETED`
+- **E2-T3**: Self-Recovery Health Supervisor & Win32 Power Keep-Alive (`orchestrator/supervisor/*`) — `COMPLETED`
 - **E3-T1**: Credential Bit-Packer & Wiegand/OSDP Protocol Codecs (`orchestrator/serial_bridge/codecs.py`) — `COMPLETED`
 - **E3-T2**: RP2040 Embedded Bridge Firmware (`firmware/card_bridge/*`) — `NOT STARTED`
 - **E3-T3**: USB VID:PID + Serial Auto-Discovering Windows Serial Driver (`orchestrator/serial_bridge/bridge_driver.py`) — `COMPLETED`
