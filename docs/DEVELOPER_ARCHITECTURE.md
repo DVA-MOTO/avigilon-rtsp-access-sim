@@ -63,3 +63,7 @@ File: `data/simulator.db` (`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PR
 - **Non-Blocking FFmpeg Normalization (`media_prober.py` & `stream_manager.py`)**: `POST /api/streams` validates slug uniqueness (`409 Conflict` on duplicates), probes duration via `ffprobe`, persists the stream record, and launches `start_stream_background()`. FFmpeg emits `-progress pipe:1` (`out_time_us`), which `StreamManager` exposes as `transcoding: {slug: pct}` over `/ws/telemetry`.
 - **Continuous Loop Framing (`pipeline_builder.py`)**: `multifilesrc loop=true do-timestamp=true ! tsdemux ! h264parse config-interval=-1 ! video/x-h264,stream-format=byte-stream,alignment=au` maintains monotonic running timestamps across infinite loop wraps while `<video loop>` loops browser previews continuously.
 - **Native Service Tray (`orchestrator/tray_app.py` & `supervisor/service_control.py`)**: `AvigilonSimTray.exe` renders a Win32 `Shell_NotifyIconW` tray icon and `tkinter` control window to Start, Stop, and Restart `AvigilonSimMediaMTX` and `AvigilonSimOrchestrator` (supporting both WinSW Windows Services with UAC elevation and Portable processes).
+## 6. System Settings, Live Console & MediaMTX Auto-Recovery (EPIC-8 & EPIC-9)
+- orchestrator/supervisor/diagnostics.py captures a 500-line LogRingBufferHandler, Win32 memory/process metrics, persistent data/simulator_settings.json, cache purge, and .zip diagnostic bundle export.
+- HealthWatchdog triggers on_mediamtx_down after 3 consecutive probe failures to automatically respawn mediamtx.exe or restart AvigilonSimMediaMTX.
+

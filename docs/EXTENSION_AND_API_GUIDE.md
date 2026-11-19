@@ -51,3 +51,6 @@
 - `WS /ws/telemetry` includes `"transcoding": {"<slug>": <0..100>}` while FFmpeg normalization runs in the background.
 - `GET /api/streams` and `POST /api/streams` return `"transcoding_pct"` (`1..100` or `null`) and reject duplicate slugs immediately with HTTP `409 Conflict`.
 - `orchestrator/tray_app.py` is compiled via PyInstaller (`--onefile --windowed`) into `AvigilonSimTray.exe` by `build/package-release.ps1` and registered in Start Menu + Common Startup by `build/installer.iss`.
+## 5. System Diagnostics & Settings Endpoints (EPIC-8)
+- GET /api/system/metrics, GET /api/system/logs?limit=250&level=ALL|WARN_ERR|STREAMS|BRIDGE, GET /api/system/diagnostic-bundle, GET/POST /api/system/settings, POST /api/system/cache/purge, POST /api/system/services/{start|stop|restart}.
+

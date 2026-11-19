@@ -59,3 +59,6 @@ Clicking **`Export JSON`** in the top status bar downloads `avigilon-simulator-s
 - Launch **Avigilon Simulator Service Tray** from the Start Menu (or run `AvigilonSimTray.exe` from the portable folder).
 - The system tray icon reflects live service health and provides right-click actions to **Start All Services**, **Restart All Services**, **Stop All Services**, **Open Simulator Web UI**, and **Open Logs Folder**.
 - Video uploads display a live `0–100%` transfer progress bar, and newly added streams display real-time `transcoding 0–100%` normalization progress while buttons lock automatically to prevent duplicate submissions.
+## 7. System Settings & Live Diagnostics Modal
+- Click **System Settings** in the top bar to view live console logs, download a .zip diagnostic bundle, monitor host RAM/disk and per-process memory, configure ports/ONVIF/COM settings, or restart services and purge the transcode cache.
+

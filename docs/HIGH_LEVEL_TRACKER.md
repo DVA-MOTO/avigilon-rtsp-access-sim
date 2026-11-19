@@ -1,11 +1,11 @@
-# HIGH_LEVEL_TRACKER.md — Avigilon RTSP & Access Control Simulator (Windows Portable + Installer)
+# HIGH_LEVEL_TRACKER.md â€” Avigilon RTSP & Access Control Simulator (Windows Portable + Installer)
 
 **Document Version:** 1.1.0
 **Target Platform:** Windows 10/11 Pro (x64) & Windows Server 2019/2022/2025
 **Packaging Targets:** Self-Contained Portable Bundle (`AvigilonSimulator-Portable-win64.zip`) + Inno Setup Service Installer (`AvigilonSimulator-Setup.exe`)
 **Target VMS Platforms:** Avigilon Unity Video (On-Prem) & Avigilon Alta Video (via Alta Cloud Connector)
 **Target Access Panels:** HID Mercury MP1501 & Avigilon OP-CR-SDC
-**Current Phase:** Phase 2 — All Epics Completed & Release Packaged
+**Current Phase:** Phase 2 â€” All Epics Completed & Release Packaged
 
 ## High-Level Epic Status
 
@@ -17,10 +17,10 @@
 | **EPIC-4** | Web Timeline Operator UI and Hot-Reloadable Event API | P1 (High) | COMPLETED |
 | **EPIC-5** | Portable Bundle Packager, Inno Setup Installer & Watchdog Verification | P0 (Critical) | COMPLETED |
 
-### Phase 2B — Operator UX Polish & Native Service Controller (`EPIC-6` & `EPIC-7`)
+### Phase 2B â€” Operator UX Polish & Native Service Controller (`EPIC-6` & `EPIC-7`)
 - **EPIC-6 (Upload/Transcode Progress & Continuous Looping):** COMPLETED
 - **EPIC-7 (Native Windows System Tray Service Controller):** COMPLETED
 
-### Phase 2C — System Diagnostics Console & UX Audit Hardening (`EPIC-8` & `EPIC-9`)
-- **EPIC-8 (System Settings Modal, Live Logs & Performance Monitor):** IN PROGRESS
-- **EPIC-9 (UI/UX Cleanup & MediaMTX Auto-Recovery Hardening):** NOT STARTED
+### Phase 2C â€” System Diagnostics Console & UX Audit Hardening (`EPIC-8` & `EPIC-9`)
+- **EPIC-8 (System Settings Modal, Live Logs & Performance Monitor):** COMPLETED
+- **EPIC-9 (UI/UX Cleanup & MediaMTX Auto-Recovery Hardening):** COMPLETED
