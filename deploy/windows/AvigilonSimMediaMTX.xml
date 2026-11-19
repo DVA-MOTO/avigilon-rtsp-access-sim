@@ -1,0 +1,17 @@
+<service>
+  <id>AvigilonSimMediaMTX</id>
+  <name>Avigilon Simulator - MediaMTX RTSP Broker</name>
+  <description>Persistent RTSP and WebRTC media broker for Avigilon Unity and Alta simulation.</description>
+  <executable>%BASE%\bin\mediamtx.exe</executable>
+  <arguments>"%BASE%\deploy\windows\mediamtx.yml"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+  <onfailure action="restart" delay="2 sec" />
+  <onfailure action="restart" delay="5 sec" />
+  <resetfailure>1 hour</resetfailure>
+</service>

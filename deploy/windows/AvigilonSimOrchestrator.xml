@@ -1,0 +1,20 @@
+<service>
+  <id>AvigilonSimOrchestrator</id>
+  <name>Avigilon Simulator - Control Plane &amp; Card Bridge</name>
+  <description>PTS-synchronized GStreamer stream manager, ONVIF responder, and Wiegand/OSDP bridge.</description>
+  <executable>%BASE%\AvigilonSimOrchestrator.exe</executable>
+  <workingdirectory>%BASE%</workingdirectory>
+  <depend>AvigilonSimMediaMTX</depend>
+  <startmode>Automatic</startmode>
+  <env name="AVIGILON_SIM_ROOT" value="%BASE%" />
+  <env name="AVIGILON_SIM_HTTP_PORT" value="8080" />
+  <env name="AVIGILON_SIM_RTSP_PORT" value="8554" />
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+  <onfailure action="restart" delay="3 sec" />
+  <onfailure action="restart" delay="10 sec" />
+  <resetfailure>1 hour</resetfailure>
+</service>
