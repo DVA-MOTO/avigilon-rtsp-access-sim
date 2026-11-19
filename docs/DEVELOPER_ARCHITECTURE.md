@@ -67,3 +67,7 @@ File: `data/simulator.db` (`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PR
 - orchestrator/supervisor/diagnostics.py captures a 500-line LogRingBufferHandler, Win32 memory/process metrics, persistent data/simulator_settings.json, cache purge, and .zip diagnostic bundle export.
 - HealthWatchdog triggers on_mediamtx_down after 3 consecutive probe failures to automatically respawn mediamtx.exe or restart AvigilonSimMediaMTX.
 
+
+## 7. Installer Lifecycle & Single-Instance Tray Guard (`EPIC-10`)
+- **Single-Instance Tray Mutex (`orchestrator/tray_app.py`)**: Acquires `Local\AvigilonSimTraySingleInstanceMutex` via `CreateMutexW` on startup (`ERROR_ALREADY_EXISTS` exits immediately) so duplicate tray icons cannot spawn.
+- **Pre-Install / Pre-Uninstall Process Termination (`build/installer.iss` & `deploy/windows/uninstall-services.ps1`)**: Inno Setup's `PrepareToInstall` and `InitializeUninstall` `[Code]` hooks stop `AvigilonSimOrchestrator` and `AvigilonSimMediaMTX` services and terminate `AvigilonSimTray.exe`, `AvigilonSimOrchestrator.exe`, `gst-launch-1.0.exe`, and `mediamtx.exe` prior to file operations, while `[UninstallDelete]` removes runtime `data\`, `logs\`, `media_library\`, and `runtime\` directories.

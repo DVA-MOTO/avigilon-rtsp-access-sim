@@ -37,18 +37,18 @@ This guide enables an engineer with zero prior context to stand up a working loc
 ## 3. Repository Structure
 
     avigilon-rtsp-access-sim/
-    â”œâ”€â”€ bin/                  # mediamtx.exe, WinSW-x64.exe, avigilon_card_bridge_pico.uf2
-    â”œâ”€â”€ build/                # PyInstaller + Inno Setup packager (package-release.ps1, installer.iss)
-    â”œâ”€â”€ data/                 # Runtime SQLite WAL DB (simulator.db), normalized_cache/, active_ports.json
-    â”œâ”€â”€ deploy/windows/       # WinSW XML service manifests, mediamtx.yml, watchdog & firewall scripts
-    â”œâ”€â”€ docs/                 # Developer architecture, API/extension, user, hardware, and VMS guides
-    â”œâ”€â”€ firmware/card_bridge/ # PlatformIO RP2040 (Raspberry Pi Pico H) C++ Wiegand + OSDP firmware
-    â”œâ”€â”€ logs/                 # Rotating logs (orchestrator.log, service logs)
-    â”œâ”€â”€ media_library/        # Uploaded MP4/MKV source clips
-    â”œâ”€â”€ orchestrator/         # Python 3.12 asyncio backend (api, media, scheduler, serial_bridge, storage, supervisor)
-    â”œâ”€â”€ tests/                # Pytest unit, API integration, and chaos-recovery suites
-    â”œâ”€â”€ web-ui/               # React 19 + TypeScript + Vite SPA
-    â””â”€â”€ Run-DevSimulator.ps1  # Local development launcher with port conflict resolution
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ bin/                  # mediamtx.exe, WinSW-x64.exe, avigilon_card_bridge_pico.uf2
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ build/                # PyInstaller + Inno Setup packager (package-release.ps1, installer.iss)
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ data/                 # Runtime SQLite WAL DB (simulator.db), normalized_cache/, active_ports.json
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ deploy/windows/       # WinSW XML service manifests, mediamtx.yml, watchdog & firewall scripts
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ docs/                 # Developer architecture, API/extension, user, hardware, and VMS guides
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ firmware/card_bridge/ # PlatformIO RP2040 (Raspberry Pi Pico H) C++ Wiegand + OSDP firmware
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ logs/                 # Rotating logs (orchestrator.log, service logs)
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ media_library/        # Uploaded MP4/MKV source clips
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ orchestrator/         # Python 3.12 asyncio backend (api, media, scheduler, serial_bridge, storage, supervisor)
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ tests/                # Pytest unit, API integration, and chaos-recovery suites
+    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ web-ui/               # React 19 + TypeScript + Vite SPA
+    Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Run-DevSimulator.ps1  # Local development launcher with port conflict resolution
 
 ## 4. Engineering Standards & Pre-Commit Checklist
 

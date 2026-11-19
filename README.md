@@ -22,3 +22,7 @@ A deterministic, self-healing multi-stream RTSP video server synchronized with p
 - **[Developer Onboarding & Cold-Start Guide](CONTRIBUTING.md)**: Clean-host prerequisites, step-by-step local setup, repository layout, and engineering standards.
 - **[System Architecture & Internals Reference](docs/DEVELOPER_ARCHITECTURE.md)**: Container diagram, FFmpeg/GStreamer & PTS data flows, SQLite WAL schema, and self-recovery matrix.
 - **[API Reference, Serial Wire Protocol & Extension Guide](docs/EXTENSION_AND_API_GUIDE.md)**: REST/WebSocket contracts, RP2040 wire protocol, firmware build steps, and extension playbooks.
+## Operations, Diagnostics & Service Management
+- **System Settings & Live Diagnostics Modal**: Click **System Settings** in the Web UI top bar to tail live console logs (`orchestrator.log`), download a `.zip` diagnostic bundle, monitor host RAM/disk and per-process memory, configure ports/ONVIF/COM settings, restart services, or purge the normalized video cache.
+- **Windows System Tray Controller (`AvigilonSimTray.exe`)**: Native tray icon and control window to Start, Stop, or Restart `AvigilonSimMediaMTX` and `AvigilonSimOrchestrator` and open the Web UI or `logs\` folder.
+- **Clean Upgrade & Uninstallation**: `AvigilonSimulator-Setup.exe` automatically stops running services, tray instances, and media workers during upgrades and cleanly removes all binaries, firewall rules, scheduled tasks, and runtime folders on uninstall.
