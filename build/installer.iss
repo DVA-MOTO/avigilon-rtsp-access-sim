@@ -23,13 +23,13 @@ WizardStyle=modern
 Source: "..\dist\AvigilonSimulator-Portable-win64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\Open Avigilon Simulator Web UI"; Filename: "http://127.0.0.1:8080"
+Name: "{group}\Open Avigilon Simulator Web UI"; Filename: "powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\deploy\windows\Open-WebUI.ps1"""
 Name: "{group}\Pico Hardware Bridge Firmware (.uf2)"; Filename: "{app}\bin"
 Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 
 [Run]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\deploy\windows\install-services.ps1"" -InstallRoot ""{app}"""; StatusMsg: "Registering Windows Services, Firewall Rules, and 60s Watchdog..."; Flags: runhidden waituntilterminated
-Filename: "http://127.0.0.1:8080"; Description: "Open Simulator Web UI in Browser"; Flags: shellexec postinstall skipifsilent
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\deploy\windows\install-services.ps1"" -InstallRoot ""{app}"""; StatusMsg: "Resolving free ports, configuring firewall, and starting Windows Services..."; Flags: runhidden waituntilterminated
+Filename: "powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\deploy\windows\Open-WebUI.ps1"""; Description: "Open Simulator Web UI in Browser"; Flags: postinstall skipifsilent
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\deploy\windows\uninstall-services.ps1"" -InstallRoot ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAvigilonSimServices"

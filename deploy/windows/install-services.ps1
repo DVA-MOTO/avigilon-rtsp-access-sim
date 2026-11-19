@@ -4,17 +4,23 @@ $ErrorActionPreference = "Stop"
 powercfg /change standby-timeout-ac 0 | Out-Null
 powercfg /change hibernate-timeout-ac 0 | Out-Null
 
+# Resolve conflict-free ports and render data\mediamtx.runtime.yml + data\active_ports.json before starting services
+$orchExe = Join-Path $InstallRoot "AvigilonSimOrchestrator.exe"
+$portsJson = & $orchExe --resolve-ports
+$ports = $portsJson | ConvertFrom-Json
+
 $rules = @(
-    @{ Name = "AvigilonSim-WebUI"; Proto = "TCP"; Port = "8080" },
-    @{ Name = "AvigilonSim-RTSP"; Proto = "TCP"; Port = "8554" },
-    @{ Name = "AvigilonSim-RTP"; Proto = "UDP"; Port = "8000-8001" },
-    @{ Name = "AvigilonSim-WebRTC"; Proto = "TCP"; Port = "8889" },
+    @{ Name = "AvigilonSim-WebUI"; Proto = "TCP"; Port = "$($ports.http_port)" },
+    @{ Name = "AvigilonSim-RTSP"; Proto = "TCP"; Port = "$($ports.rtsp_port)" },
+    @{ Name = "AvigilonSim-RTP"; Proto = "UDP"; Port = "$($ports.rtp_udp_port)-$($ports.rtcp_udp_port)" },
+    @{ Name = "AvigilonSim-WebRTC"; Proto = "TCP"; Port = "$($ports.webrtc_port)" },
+    @{ Name = "AvigilonSim-WebRTC-UDP"; Proto = "UDP"; Port = "$($ports.webrtc_udp_port)" },
     @{ Name = "AvigilonSim-ONVIF"; Proto = "UDP"; Port = "3702" }
 )
 foreach ($r in $rules) {
-    if (-not (Get-NetFirewallRule -DisplayName $r.Name -ErrorAction SilentlyContinue)) {
-        New-NetFirewallRule -DisplayName $r.Name -Direction Inbound -Action Allow -Protocol $r.Proto -LocalPort $r.Port | Out-Null
-    }
+    $existing = Get-NetFirewallRule -DisplayName $r.Name -ErrorAction SilentlyContinue
+    if ($existing) { Remove-NetFirewallRule -DisplayName $r.Name -ErrorAction SilentlyContinue }
+    New-NetFirewallRule -DisplayName $r.Name -Direction Inbound -Action Allow -Protocol $r.Proto -LocalPort $r.Port | Out-Null
 }
 
 $winsw = Join-Path $InstallRoot "bin\WinSW-x64.exe"
