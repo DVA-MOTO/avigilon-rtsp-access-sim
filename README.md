@@ -18,3 +18,7 @@ A deterministic, self-healing multi-stream RTSP video server synchronized with p
 - **[Operator User Guide](docs/USER_GUIDE.md)**: Step-by-step guide to uploading videos, scrubbing timelines, programming card reads, calibrating VMS latency offsets, and exporting/importing JSON scenarios.
 - **[Hardware Bridge & Panel Wiring Guide](docs/HARDWARE_SETUP.md)**: Automated and one-click RP2040 firmware flashing plus Wiegand/OSDP wiring for **Mercury MP1501** and **Avigilon OP-CR-SDC** panels.
 - **[Avigilon Unity & Alta VMS Integration Guide](docs/VMS_INTEGRATION.md)**: Registering simulated cameras (ONVIF & manual RTSP), linking doors in Unity/ACM, and configuring NTP time synchronization.
+## Developer & Architecture Documentation
+- **[Developer Onboarding & Cold-Start Guide](CONTRIBUTING.md)**: Clean-host prerequisites, step-by-step local setup, repository layout, and engineering standards.
+- **[System Architecture & Internals Reference](docs/DEVELOPER_ARCHITECTURE.md)**: Container diagram, FFmpeg/GStreamer & PTS data flows, SQLite WAL schema, and self-recovery matrix.
+- **[API Reference, Serial Wire Protocol & Extension Guide](docs/EXTENSION_AND_API_GUIDE.md)**: REST/WebSocket contracts, RP2040 wire protocol, firmware build steps, and extension playbooks.
