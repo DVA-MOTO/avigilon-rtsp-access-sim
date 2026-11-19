@@ -1,0 +1,18 @@
+# Avigilon RTSP & Access Control Simulator
+
+A deterministic, self-healing multi-stream RTSP video server synchronized with presentation-timestamp (PTS) triggered Wiegand and OSDP card reads for **Avigilon Unity Video**, **Avigilon Alta Video**, **HID Mercury MP1501**, and **Avigilon OP-CR-SDC** controllers.
+
+## System Components
+1. **MediaMTX RTSP/WebRTC Broker (`bin\mediamtx.exe`)**: Serves constant-frame-rate H.264 RTSP streams to Avigilon Unity Video and Alta Cloud Connectors across seamless video loops.
+2. **Python Orchestrator & PTS Event Scheduler (`AvigilonSimOrchestrator.exe`)**: Normalizes uploaded videos to VMS-compliant H.264 MPEG-TS, supervises isolated GStreamer loop workers, tracks monotonic PTS clocks, and exposes the Web UI and REST/WebSocket API.
+3. **RP2040 Hardware Card Bridge (`bin\avigilon_card_bridge_pico.uf2`)**: Raspberry Pi Pico H microcontroller driving optocoupler-isolated 5V Wiegand (`D0/D1`) outputs and RS-485 OSDP v2.2 frames to physical access control panels.
+4. **Operator Web UI**: Browser dashboard for video scrubbing, millisecond trigger programming, live telemetry, and scenario import/export.
+
+## Top Status Bar Indicators
+- **`MediaMTX: ONLINE / OFFLINE`**: Shows whether the local RTSP/WebRTC broker is running and reachable. If `OFFLINE`, ensure MediaMTX is running (or launch via `Run-DevSimulator.ps1` / `Start-PortableSimulator.ps1`).
+- **`Bridge: CONNECTED / DISCONNECTED / DRY-RUN MODE`**: Shows USB serial connection state to the Raspberry Pi Pico H card bridge. Click **Enable Dry-Run** to test and log scheduled or manual badge reads without physical hardware connected.
+
+## Documentation Index
+- **[Operator User Guide](docs/USER_GUIDE.md)**: Step-by-step guide to uploading videos, scrubbing timelines, programming card reads, and calibrating VMS latency offsets.
+- **[Hardware Bridge & Panel Wiring Guide](docs/HARDWARE_SETUP.md)**: Flashing the RP2040 firmware and wiring Wiegand/OSDP to **Mercury MP1501** and **Avigilon OP-CR-SDC** panels.
+- **[Avigilon Unity & Alta VMS Integration Guide](docs/VMS_INTEGRATION.md)**: Registering simulated cameras (ONVIF & manual RTSP), linking doors in Unity/ACM, and configuring NTP time synchronization.

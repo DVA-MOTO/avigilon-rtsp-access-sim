@@ -25,6 +25,7 @@ Source: "..\dist\AvigilonSimulator-Portable-win64\*"; DestDir: "{app}"; Flags: i
 [Icons]
 Name: "{group}\Open Avigilon Simulator Web UI"; Filename: "powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\deploy\windows\Open-WebUI.ps1"""
 Name: "{group}\Pico Hardware Bridge Firmware (.uf2)"; Filename: "{app}\bin"
+Name: "{group}\User & Hardware Setup Guide"; Filename: "{app}\docs\USER_GUIDE.md"
 Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 
 [Run]

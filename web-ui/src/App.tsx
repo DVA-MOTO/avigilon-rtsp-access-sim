@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Copy, Plus, RefreshCw, Trash2, Upload, Video } from 'lucide-react';
 import { BridgeStatusBar } from './components/BridgeStatusBar';
+import { HelpGuideModal } from './components/HelpGuideModal';
 import { TimelineEditor } from './components/TimelineEditor';
 import type {
   AuditRecord,
@@ -25,6 +26,8 @@ export function App() {
   const [watchdog, setWatchdog] = useState<WatchdogStatus | null>(null);
   const [liveWorkers, setLiveWorkers] = useState<Record<string, WorkerSnapshot>>({});
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState<boolean>(false);
+  const [activePorts, setActivePorts] = useState<{ http_port: number; rtsp_port: number }>({ http_port: 8080, rtsp_port: 8554 });
 
   const [newSlug, setNewSlug] = useState('cam1');
   const [newName, setNewName] = useState('Main Lobby Door');
@@ -74,6 +77,7 @@ export function App() {
         const data = JSON.parse(msg.data);
         if (data.type === 'telemetry') {
           setBridge(data.bridge);
+          if (data.ports) setActivePorts(data.ports);
           setWatchdog(data.watchdog);
           const map: Record<string, WorkerSnapshot> = {};
           for (const w of data.streams as WorkerSnapshot[]) {
@@ -125,6 +129,7 @@ export function App() {
 
   return (
     <div className="container">
+      <HelpGuideModal open={helpOpen} onClose={() => setHelpOpen(false)} httpPort={activePorts.http_port} rtspPort={activePorts.rtsp_port} />
       <BridgeStatusBar
         bridge={bridge}
         watchdog={watchdog}
@@ -143,6 +148,7 @@ export function App() {
           a.download = 'avigilon-simulator-scenario.json';
           a.click();
         }}
+        onOpenHelp={() => setHelpOpen(true)}
         onImportScenario={async (file) => {
           const text = await file.text();
           await fetch('/api/scenario/import', {

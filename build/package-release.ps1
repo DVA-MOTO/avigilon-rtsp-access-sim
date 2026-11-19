@@ -35,6 +35,9 @@ Copy-Item "$RepoRoot\bin\mediamtx.exe", "$RepoRoot\bin\WinSW-x64.exe", "$RepoRoo
 Copy-Item "$RepoRoot\deploy\windows\*" "$StageDir\deploy\windows\" -Recurse -Force
 Move-Item "$StageDir\deploy\windows\Start-PortableSimulator.ps1" "$StageDir\Start-PortableSimulator.ps1" -Force
 Copy-Item "$RepoRoot\web-ui\dist\*" "$StageDir\web-ui\" -Recurse -Force
+New-Item -ItemType Directory -Force -Path "$StageDir\docs" | Out-Null
+Copy-Item "$RepoRoot\README.md" "$StageDir\README.md" -Force
+Copy-Item "$RepoRoot\docs\*.md" "$StageDir\docs\" -Force
 
 # Bundle portable FFmpeg & FFprobe
 $ffmpegBin = (Get-Command ffmpeg.exe).Source | Split-Path

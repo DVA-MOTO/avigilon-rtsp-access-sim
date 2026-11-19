@@ -1,4 +1,4 @@
-import { Activity, Cpu, Download, ShieldAlert, Upload } from 'lucide-react';
+import { Activity, BookOpen, Cpu, Download, ShieldAlert, Upload } from 'lucide-react';
 import type { BridgeTelemetry, WatchdogStatus } from '../types';
 
 interface Props {
@@ -7,6 +7,7 @@ interface Props {
   onToggleDryRun: (enabled: boolean) => void;
   onExportScenario: () => void;
   onImportScenario: (file: File) => void;
+  onOpenHelp: () => void;
 }
 
 export function BridgeStatusBar({
@@ -15,6 +16,7 @@ export function BridgeStatusBar({
   onToggleDryRun,
   onExportScenario,
   onImportScenario,
+  onOpenHelp,
 }: Props) {
   const bridgeOk = Boolean(bridge?.connected || bridge?.dry_run);
   return (
@@ -24,11 +26,17 @@ export function BridgeStatusBar({
         <span>Avigilon RTSP &amp; Access Control Simulator</span>
       </div>
       <div className="badges">
-        <span className={`pill ${watchdog?.mediamtx_reachable ? 'ok' : 'err'}`}>
+        <span
+          className={`pill ${watchdog?.mediamtx_reachable ? 'ok' : 'err'}`}
+          title="Local MediaMTX RTSP/WebRTC broker status. Automatically started and supervised by the simulator."
+        >
           <Activity size={14} />
           MediaMTX: {watchdog?.mediamtx_reachable ? `ONLINE (${watchdog.active_paths} paths)` : 'OFFLINE'}
         </span>
-        <span className={`pill ${bridge?.dry_run ? 'warn' : bridgeOk ? 'ok' : 'err'}`}>
+        <span
+          className={`pill ${bridge?.dry_run ? 'warn' : bridgeOk ? 'ok' : 'err'}`}
+          title="USB Serial connection to the RP2040 Raspberry Pi Pico card bridge. Enable Dry-Run to test without hardware."
+        >
           <ShieldAlert size={14} />
           {bridge?.dry_run
             ? 'DRY-RUN MODE'
@@ -61,6 +69,9 @@ export function BridgeStatusBar({
             }}
           />
         </label>
+        <button type="button" onClick={onOpenHelp}>
+          <BookOpen size={14} /> Setup &amp; User Guide
+        </button>
       </div>
     </header>
   );
