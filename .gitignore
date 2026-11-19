@@ -14,3 +14,10 @@ logs/*.log
 media_library/*.mp4
 media_library/*.mkv
 .env
+
+# PyInstaller build intermediates & local runtime folders
+build/pyi_work/
+build/pyi_tray_work/
+build/*.spec
+bin/
+data/
