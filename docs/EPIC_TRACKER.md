@@ -17,5 +17,5 @@
 - **E4-T1**: FastAPI Control Plane, Hot-Reload Bus & WebSocket Telemetry (`orchestrator/api/*`) — `COMPLETED`
 - **E4-T2**: Operator Web UI — Timeline Scrubber, Credential Editor & Health Dashboard (`web-ui/src/*`) — `COMPLETED`
 - **E5-T1**: WinSW Service Manifests, Watchdog Script & PowerShell Hardening (`deploy/windows/*`) — `COMPLETED`
-- **E5-T2**: PyInstaller Portable Packager & Inno Setup `.exe` Installer Builder (`build/package-release.ps1`, `build/installer.iss`) — `NOT STARTED`
+- **E5-T2**: PyInstaller Portable Packager & Inno Setup `.exe` Installer Builder (`build/package-release.ps1`, `build/installer.iss`) — `COMPLETED`
 - **E5-T3**: Automated Unit, Protocol Framing, and Chaos Recovery Test Suite (`tests/*`) — `COMPLETED`

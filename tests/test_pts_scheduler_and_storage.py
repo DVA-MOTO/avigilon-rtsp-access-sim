@@ -12,6 +12,9 @@ def test_pts_circular_wrap_and_crossing():
 
 @pytest.mark.asyncio
 async def test_api_end_to_end_dry_run_trigger(tmp_path):
+    (tmp_path / "bin").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "bin" / "mediamtx.exe").write_bytes(b"MZ")
+
     app = create_app(app_root=tmp_path)
     container = app.state.container
     await container.db.initialize()
