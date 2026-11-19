@@ -186,14 +186,25 @@ def purge_normalized_cache(cache_dir: Path) -> int:
 
 def build_diagnostic_zip(runtime: RuntimeEnvironment, telemetry_snapshot: dict[str, object]) -> bytes:
     buf = io.BytesIO()
+    max_log_bytes = 512 * 1024
     with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("telemetry_snapshot.json", json.dumps(telemetry_snapshot, indent=2, default=str))
         zf.writestr("recent_logs.txt", "\n".join(get_recent_logs(runtime.logs_dir, limit=500)))
         for name in ("active_ports.json", "simulator_settings.json", "mediamtx.runtime.yml"):
             p = runtime.data_dir / name
             if p.is_file():
-                zf.write(p, arcname=name)
+                try:
+                    zf.writestr(name, p.read_bytes())
+                except OSError:
+                    pass
         for log_file in runtime.logs_dir.glob("*.log"):
             if log_file.is_file():
-                zf.write(log_file, arcname=f"logs/{log_file.name}")
+                try:
+                    size = log_file.stat().st_size
+                    with log_file.open("rb") as fh:
+                        if size > max_log_bytes:
+                            fh.seek(size - max_log_bytes)
+                        zf.writestr(f"logs/{log_file.name}", fh.read())
+                except OSError:
+                    pass
     return buf.getvalue()

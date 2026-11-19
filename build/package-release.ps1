@@ -57,7 +57,7 @@ $gstBin = (Get-Command gst-launch-1.0.exe).Source | Split-Path
 $gstRoot = Split-Path $gstBin
 New-Item -ItemType Directory -Force -Path "$StageDir\runtime\gstreamer\bin", "$StageDir\runtime\gstreamer\lib\gstreamer-1.0" | Out-Null
 Copy-Item "$gstBin\gst-launch-1.0.exe", "$gstBin\gst-inspect-1.0.exe", "$gstBin\*.dll" "$StageDir\runtime\gstreamer\bin\" -Force
-$essentialPlugins = @("gstcoreelements.dll", "gstmpegtsdemux.dll", "gstvideoparsersbad.dll", "gstrtspclientsink.dll", "gstrtp.dll", "gstrtpmanager.dll", "gstudp.dll", "gsttcp.dll", "gstapp.dll", "gstplayback.dll")
+$essentialPlugins = @("gstcoreelements.dll", "gstmultifile.dll", "gstrtsp.dll", "gsttypefindfunctions.dll", "gstmpegtsdemux.dll", "gstvideoparsersbad.dll", "gstrtspclientsink.dll", "gstrtp.dll", "gstrtpmanager.dll", "gstudp.dll", "gsttcp.dll", "gstapp.dll", "gstplayback.dll")
 foreach ($p in $essentialPlugins) {
     $srcPlugin = Join-Path $gstRoot "lib\gstreamer-1.0\$p"
     if (Test-Path $srcPlugin) { Copy-Item $srcPlugin "$StageDir\runtime\gstreamer\lib\gstreamer-1.0\" -Force }

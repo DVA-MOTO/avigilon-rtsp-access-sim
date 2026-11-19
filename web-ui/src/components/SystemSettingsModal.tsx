@@ -37,6 +37,8 @@ export function SystemSettingsModal({ open, onClose, onNotify }: Props) {
   const [logs, setLogs] = useState<string[]>([]);
   const [autoScroll, setAutoScroll] = useState<boolean>(true);
   const [metrics, setMetrics] = useState<HostMetrics | null>(null);
+  const [metricsError, setMetricsError] = useState<string | null>(null);
+  const [downloadingZip, setDownloadingZip] = useState<boolean>(false);
   const [settings, setSettings] = useState<SettingsForm>({
     http_port: 8080, rtsp_port: 8554, webrtc_port: 8889, mediamtx_api_port: 9997,
     onvif_enabled: true, preferred_lan_ip: '', preferred_com_port: '',
@@ -45,25 +47,39 @@ export function SystemSettingsModal({ open, onClose, onNotify }: Props) {
   const logBoxRef = useRef<HTMLPreElement | null>(null);
 
   const fetchLogs = useCallback(async () => {
-    const res = await fetch(`/api/system/logs?limit=250&level=${encodeURIComponent(logFilter)}`);
-    if (res.ok) {
-      const data = await res.json();
-      setLogs(data.lines ?? []);
+    try {
+      const res = await fetch(`/api/system/logs?limit=250&level=${encodeURIComponent(logFilter)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setLogs(data.lines ?? []);
+      }
+    } catch {
+      // Ignore transient polling failures while services restart
     }
   }, [logFilter]);
 
   const fetchMetrics = useCallback(async () => {
-    const res = await fetch('/api/system/metrics');
-    if (res.ok) setMetrics(await res.json());
+    try {
+      const res = await fetch('/api/system/metrics');
+      if (res.ok) {
+        setMetrics(await res.json());
+        setMetricsError(null);
+      } else {
+        setMetricsError(`Metrics endpoint returned HTTP ${res.status}`);
+      }
+    } catch (err) {
+      setMetricsError(err instanceof Error ? err.message : 'Unable to reach Orchestrator API');
+    }
   }, []);
 
   useEffect(() => {
     if (!open) return;
     void fetchLogs();
     void fetchMetrics();
-    void fetch('/api/system/settings').then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (d?.saved) setSettings(d.saved);
-    });
+    void fetch('/api/system/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.saved) setSettings(d.saved); })
+      .catch(() => {});
     const timer = window.setInterval(() => {
       void fetchLogs();
       void fetchMetrics();
@@ -77,7 +93,33 @@ export function SystemSettingsModal({ open, onClose, onNotify }: Props) {
     }
   }, [logs, autoScroll]);
 
-  if (!open) return null;  const savePorts = async (e: React.FormEvent) => {
+  if (!open) return null;
+
+  const downloadDiagnostics = async () => {
+    setDownloadingZip(true);
+    try {
+      const res = await fetch('/api/system/diagnostic-bundle');
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'avigilon-sim-diagnostics.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      onNotify('Diagnostic bundle downloaded (avigilon-sim-diagnostics.zip).');
+    } catch (err) {
+      onNotify(`Diagnostic download failed: ${err instanceof Error ? err.message : 'API unreachable'}`);
+    } finally {
+      setDownloadingZip(false);
+    }
+  };
+
+  const savePorts = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusyAction('save');
     try {
@@ -121,7 +163,9 @@ export function SystemSettingsModal({ open, onClose, onNotify }: Props) {
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button type="button" className="secondary" onClick={() => setAutoScroll((v) => !v)}>{autoScroll ? 'Auto-Scroll: ON' : 'Auto-Scroll: PAUSED'}</button>
-                <a href="/api/system/diagnostic-bundle" className="pill ok" style={{ textDecoration: 'none' }}><Download size={13} /> Download Diagnostics (.zip)</a>
+                <button type="button" className="ok" disabled={downloadingZip} onClick={() => void downloadDiagnostics()}>
+                  <Download size={13} /> {downloadingZip ? 'Bundling...' : 'Download Diagnostics (.zip)'}
+                </button>
               </div>
             </div>
             <pre ref={logBoxRef} className="mono" style={{ background: '#020617', border: '1px solid #1e293b', borderRadius: 8, padding: 12, height: 340, overflowY: 'auto', fontSize: 11.5, lineHeight: 1.45, margin: 0 }}>
@@ -132,22 +176,31 @@ export function SystemSettingsModal({ open, onClose, onNotify }: Props) {
           </div>
         )}
 
-        {tab === 'perf' && metrics && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="form-row">
-              <div className="card"><strong>Host CPU Cores</strong><div className="mono" style={{ fontSize: 18 }}>{metrics.cpu_count} Logical Cores</div></div>
-              <div className="card"><strong>System Memory</strong><div className="mono" style={{ fontSize: 18 }}>{metrics.ram_used_mb} / {metrics.ram_total_mb} MB ({metrics.ram_percent}%)</div></div>
-              <div className="card"><strong><HardDrive size={13} /> Disk &amp; Cache</strong><div className="mono" style={{ fontSize: 14 }}>{metrics.disk_free_gb} GB free | Cache {metrics.cache_size_mb} MB</div></div>
+        {tab === 'perf' && (
+          !metrics ? (
+            <div className="card" style={{ padding: 16 }}>
+              <strong>{metricsError ? 'Telemetry Unavailable' : 'Collecting Host & Process Metrics...'}</strong>
+              <div className="muted" style={{ marginTop: 4 }}>{metricsError ?? 'Querying CPU, system RAM, disk free space, and simulator worker memory...'}</div>
             </div>
-            <table>
-              <thead><tr><th>Simulator Process</th><th>PID</th><th>Working Set RAM</th></tr></thead>
-              <tbody>
-                {metrics.processes.map((p) => (
-                  <tr key={p.pid}><td className="mono">{p.name}</td><td className="mono">{p.pid}</td><td className="mono">{p.memory_mb} MB</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="form-row">
+                <div className="card"><strong>Host CPU Cores</strong><div className="mono" style={{ fontSize: 18 }}>{metrics.cpu_count} Logical Cores</div></div>
+                <div className="card"><strong>System Memory</strong><div className="mono" style={{ fontSize: 18 }}>{metrics.ram_used_mb} / {metrics.ram_total_mb} MB ({metrics.ram_percent}%)</div></div>
+                <div className="card"><strong><HardDrive size={13} /> Disk &amp; Cache</strong><div className="mono" style={{ fontSize: 14 }}>{metrics.disk_free_gb} GB free | Cache {metrics.cache_size_mb} MB</div></div>
+              </div>
+              <table>
+                <thead><tr><th>Simulator Process</th><th>PID</th><th>Working Set RAM</th></tr></thead>
+                <tbody>
+                  {metrics.processes.length === 0 ? (
+                    <tr><td colSpan={3} className="muted">No active simulator worker processes detected.</td></tr>
+                  ) : metrics.processes.map((p) => (
+                    <tr key={p.pid}><td className="mono">{p.name}</td><td className="mono">{p.pid}</td><td className="mono">{p.memory_mb} MB</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
         )}
 
         {tab === 'network' && (
