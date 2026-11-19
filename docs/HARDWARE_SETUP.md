@@ -3,11 +3,19 @@
 ## 1. Overview
 The Hardware Card Bridge uses a **Raspberry Pi Pico H (RP2040)** running `bin\avigilon_card_bridge_pico.uf2` to convert USB Serial commands from the Windows host into electrically isolated **Wiegand TTL** pulses or **OSDP v2.2 RS-485** frames.
 
-## 2. Flashing the Raspberry Pi Pico H Firmware
-1. Locate `bin\avigilon_card_bridge_pico.uf2` in your installation or portable directory.
-2. Hold down the white **BOOTSEL** button on the Raspberry Pi Pico H while plugging its micro-USB cable into the Windows PC.
-3. Release **BOOTSEL** once Windows mounts a removable drive named **`RPI-RP2`**.
-4. Drag and drop `avigilon_card_bridge_pico.uf2` onto **`RPI-RP2`**. The Pico reboots automatically and appears in the Simulator Web UI as **`Bridge: COMx (avigilon-bridge-1.0.0)`**.
+## 2. Programming the Raspberry Pi Pico H (Automatic & One-Click)
+
+### Method A: Zero-Touch Auto-Flash (Default — Recommended for Brand-New Picos)
+1. Ensure **`Auto-Flash: ON`** is active in the Simulator Web UI top status bar (enabled by default).
+2. Plug a brand-new Raspberry Pi Pico H into any USB port on the host PC (or hold the white **`BOOTSEL`** button while plugging in USB if it was previously flashed with other firmware).
+3. Windows mounts the **`RPI-RP2`** drive, and the simulator automatically detects `INFO_UF2.TXT`, writes `bin\avigilon_card_bridge_pico.uf2`, and connects the USB Serial bridge within ~2 seconds (`Bridge: COMx (avigilon-bridge-1.0.0)`).
+
+### Method B: One-Click "Program Pico" Button (In-App Firmware Update)
+1. Click the green **`Program Pico`** button in the Simulator Web UI top status bar.
+2. If the Pico is already connected over USB Serial, the simulator automatically sends a `1200 bps` DTR reset to put it into `BOOTSEL` mode—no physical button press needed—writes the latest `.uf2` firmware, and reconnects automatically.
+
+### Method C: Manual Drag-and-Drop Fallback
+1. If **`Auto-Flash: OFF`** is selected, hold **`BOOTSEL`** while plugging in the Pico until **`RPI-RP2`** mounts, then copy `bin\avigilon_card_bridge_pico.uf2` onto **`RPI-RP2`**.
 
 ## 3. RP2040 GPIO Pinout & Isolation Circuits
 - **Wiegand Isolation (6N137 High-Speed Optocouplers)**:

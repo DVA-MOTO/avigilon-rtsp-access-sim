@@ -55,7 +55,6 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
     watchdog = HealthWatchdog(
         stream_manager=stream_manager,
         bridge=bridge,
-        flasher=flasher,
         mediamtx_api_url=f"http://127.0.0.1:{active_ports.mediamtx_api_port}",
     )
     onvif = OnvifProfileSService(repo=repo, http_port=http_port, rtsp_port=rtsp_port)
@@ -68,6 +67,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
 
     container = AppContainer(
         runtime=runtime,
+        flasher=flasher,
         db=db,
         repo=repo,
         prober=prober,

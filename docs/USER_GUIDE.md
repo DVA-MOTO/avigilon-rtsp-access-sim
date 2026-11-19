@@ -10,7 +10,7 @@ At startup, the simulator probes its required ports (`8080` Web UI, `8554` RTSP,
 
 ## 2. Adding & Starting an RTSP Camera Stream
 1. In the left **RTSP Video Streams** panel, click **Choose MP4 / MKV File** to upload a local surveillance clip into `media_library\`.
-2. Enter an **RTSP Slug** (letters, numbers, hyphens, underscores — e.g., `lobby-door`) and a **Camera Name** (e.g., `Main Lobby Door`).
+2. Enter an **RTSP Slug** (letters, numbers, hyphens, underscores â€” e.g., `lobby-door`) and a **Camera Name** (e.g., `Main Lobby Door`).
 3. Select the uploaded file from **Media File** and click **Add & Start RTSP Stream**.
 4. The backend automatically normalizes the clip into a cached constant-frame-rate H.264 MPEG-TS loop (`data\normalized_cache\`) with zero B-frames and a fixed 1.0-second GOP so Avigilon Unity and Alta Cloud Connectors never drop offline across loop boundaries.
 5. Click **Copy URL** on the stream card to copy its live `rtsp://` address.

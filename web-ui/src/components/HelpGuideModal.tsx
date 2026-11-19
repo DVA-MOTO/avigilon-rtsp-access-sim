@@ -60,9 +60,9 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
           <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
             <h3>Top Status Bar Explained</h3>
             <ul>
-              <li><strong>MediaMTX: ONLINE / OFFLINE</strong> — Indicates whether the local RTSP/WebRTC broker (<code>bin\mediamtx.exe</code>) is active. The orchestrator automatically launches and supervises MediaMTX on startup.</li>
-              <li><strong>Bridge: CONNECTED / DISCONNECTED</strong> — Indicates whether the Raspberry Pi Pico H (RP2040) USB card bridge is plugged in.</li>
-              <li><strong>DRY-RUN MODE</strong> — Click <strong>Enable Dry-Run</strong> in the top bar to test scheduled and manual badge reads in software and view them in the Audit Log without physical Pico hardware connected.</li>
+              <li><strong>MediaMTX: ONLINE / OFFLINE</strong> â€” Indicates whether the local RTSP/WebRTC broker (<code>bin\mediamtx.exe</code>) is active. The orchestrator automatically launches and supervises MediaMTX on startup.</li>
+              <li><strong>Bridge: CONNECTED / DISCONNECTED</strong> â€” Indicates whether the Raspberry Pi Pico H (RP2040) USB card bridge is plugged in.</li>
+              <li><strong>DRY-RUN MODE</strong> â€” Click <strong>Enable Dry-Run</strong> in the top bar to test scheduled and manual badge reads in software and view them in the Audit Log without physical Pico hardware connected.</li>
             </ul>
             <h3>Active Dynamic Ports</h3>
             <p className="mono">Web UI / API: TCP {httpPort} | RTSP Server: TCP {rtspPort}</p>
@@ -72,17 +72,17 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
 
         {tab === 'hardware' && (
           <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
-            <h3>Flashing the Raspberry Pi Pico H</h3>
+            <h3>Programming the Raspberry Pi Pico H (Automatic &amp; One-Click)</h3>
             <ol>
-              <li>Hold the white <strong>BOOTSEL</strong> button on the Pico while plugging it into USB until the <code>RPI-RP2</code> drive mounts.</li>
-              <li>Copy <code>bin\avigilon_card_bridge_pico.uf2</code> onto <code>RPI-RP2</code>.</li>
+              <li><strong>Zero-Touch Auto-Flash (Default)</strong>: With <strong>Auto-Flash: ON</strong> in the top bar, plug a brand-new Pico into USB (or hold <strong>BOOTSEL</strong> while plugging in). The simulator detects <code>RPI-RP2</code> and flashes <code>avigilon_card_bridge_pico.uf2</code> automatically.</li>
+              <li><strong>One-Click Program Pico Button</strong>: Click <strong>Program Pico</strong> in the top bar at any time to reboot an active Pico into <code>BOOTSEL</code> mode over USB and push the firmware automatically.</li>
             </ol>
             <h3>GPIO &amp; Panel Terminal Pinout</h3>
             <ul>
-              <li><strong>Channel 1 (GP2 D0 / GP3 D1)</strong> → Mercury MP1501 Reader Port 1 (<code>TB2-3 DAT0</code>, <code>TB2-4 DAT1</code>, <code>TB2-2 GND</code>)</li>
-              <li><strong>Channel 2 (GP4 D0 / GP5 D1)</strong> → Mercury MP1501 Reader Port 2 (<code>TB3-3 DAT0</code>, <code>TB3-4 DAT1</code>, <code>TB3-2 GND</code>)</li>
-              <li><strong>Channel 3 (GP6 D0 / GP7 D1)</strong> → Avigilon OP-CR-SDC Reader (<code>D0</code>, <code>D1</code>, <code>GND</code>)</li>
-              <li><strong>OSDP RS-485 (GP12 TX, GP13 RX, GP14 DE)</strong> → Panel RS-485 <code>A / B / GND</code> (9600 bps)</li>
+              <li><strong>Channel 1 (GP2 D0 / GP3 D1)</strong> â†’ Mercury MP1501 Reader Port 1 (<code>TB2-3 DAT0</code>, <code>TB2-4 DAT1</code>, <code>TB2-2 GND</code>)</li>
+              <li><strong>Channel 2 (GP4 D0 / GP5 D1)</strong> â†’ Mercury MP1501 Reader Port 2 (<code>TB3-3 DAT0</code>, <code>TB3-4 DAT1</code>, <code>TB3-2 GND</code>)</li>
+              <li><strong>Channel 3 (GP6 D0 / GP7 D1)</strong> â†’ Avigilon OP-CR-SDC Reader (<code>D0</code>, <code>D1</code>, <code>GND</code>)</li>
+              <li><strong>OSDP RS-485 (GP12 TX, GP13 RX, GP14 DE)</strong> â†’ Panel RS-485 <code>A / B / GND</code> (9600 bps)</li>
             </ul>
           </div>
         )}
@@ -91,7 +91,7 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
           <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
             <h3>Avigilon Unity Video</h3>
             <ol>
-              <li>Open <strong>Site Setup → Connect/Disconnect Devices → Find Device</strong>.</li>
+              <li>Open <strong>Site Setup â†’ Connect/Disconnect Devices â†’ Find Device</strong>.</li>
               <li>Select <strong>Generic RTSP</strong> (or <strong>ONVIF</strong> if UDP 3702 is free), paste the LAN <code>rtsp://</code> URL from the stream card, choose <strong>TCP</strong> transport, and connect.</li>
               <li>Link the camera to your MP1501 or OP-CR-SDC door in Unity Access / ACM to bookmark badge events on the timeline.</li>
             </ol>
