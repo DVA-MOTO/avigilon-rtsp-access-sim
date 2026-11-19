@@ -25,7 +25,8 @@ from orchestrator.serial_bridge.bridge_driver import HardwareBridgeDriver
 from orchestrator.storage.database import DatabaseManager
 from orchestrator.storage.repositories import SimulatorRepository
 from orchestrator.supervisor.health_watchdog import HealthWatchdog
-from orchestrator.supervisor.port_manager import PortAllocation, resolve_simulator_ports
+from orchestrator.media.mediamtx_supervisor import EmbeddedMediaMTXSupervisor
+from orchestrator.supervisor.port_manager import PortAllocation, render_runtime_mediamtx_config, resolve_simulator_ports, write_active_ports_file
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +52,12 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
         mediamtx_api_url=f"http://127.0.0.1:{active_ports.mediamtx_api_port}",
     )
     onvif = OnvifProfileSService(repo=repo, http_port=http_port, rtsp_port=rtsp_port)
+    write_active_ports_file(runtime.data_dir, active_ports)
+    runtime_mtx_cfg = runtime.data_dir / "mediamtx.runtime.yml"
+    template_mtx_cfg = runtime.app_root / "deploy" / "windows" / "mediamtx.yml"
+    if template_mtx_cfg.is_file():
+        render_runtime_mediamtx_config(template_mtx_cfg, runtime_mtx_cfg, active_ports)
+    mtx_supervisor = EmbeddedMediaMTXSupervisor(runtime.mediamtx_exe, runtime_mtx_cfg, active_ports.mediamtx_api_port)
 
     container = AppContainer(
         runtime=runtime,
@@ -73,6 +80,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
     @asynccontextmanager
     async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
         await db.initialize()
+        await mtx_supervisor.ensure_running()
         await bridge.start()
 
         for stream in await repo.list_streams():
@@ -103,6 +111,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
         await scheduler.stop()
         await stream_manager.stop_all()
         await bridge.stop()
+        await mtx_supervisor.stop()
 
     app = FastAPI(title="Avigilon RTSP & Access Control Simulator", version="1.0.0", lifespan=lifespan)
     app.state.container = container

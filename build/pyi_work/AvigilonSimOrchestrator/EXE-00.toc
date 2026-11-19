@@ -70,7 +70,7 @@
  [],
  False,
  False,
- 1795096998,
+ 1795097225,
  [('run.exe',
    'C:\\dev\\avigilon-rtsp-access-sim\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\run.exe',
    'EXECUTABLE')],

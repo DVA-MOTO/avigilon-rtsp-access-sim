@@ -1200,6 +1200,7 @@ imported by:
  &#8226;   <a href="#orchestrator.api.routes_system">orchestrator.api.routes_system</a>
  &#8226;   <a href="#orchestrator.api.state">orchestrator.api.state</a>
  &#8226;   <a href="#orchestrator.media.media_prober">orchestrator.media.media_prober</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.media.onvif_responder">orchestrator.media.onvif_responder</a>
  &#8226;   <a href="#orchestrator.media.pipeline_builder">orchestrator.media.pipeline_builder</a>
  &#8226;   <a href="#orchestrator.media.runtime_paths">orchestrator.media.runtime_paths</a>
@@ -4547,6 +4548,7 @@ imported by:
  &#8226;   <a href="#orchestrator.api.routes_system">orchestrator.api.routes_system</a>
  &#8226;   <a href="#orchestrator.api.state">orchestrator.api.state</a>
  &#8226;   <a href="#orchestrator.media.media_prober">orchestrator.media.media_prober</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.media.onvif_responder">orchestrator.media.onvif_responder</a>
  &#8226;   <a href="#orchestrator.media.stream_manager">orchestrator.media.stream_manager</a>
  &#8226;   <a href="#orchestrator.media.stream_worker">orchestrator.media.stream_worker</a>
@@ -6948,6 +6950,7 @@ imported by:
  &#8226;   <a href="#importlib.resources._adapters">importlib.resources._adapters</a>
  &#8226;   <a href="#importlib.resources._common">importlib.resources._common</a>
  &#8226;   <a href="#orchestrator.api.app">orchestrator.api.app</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.media.onvif_responder">orchestrator.media.onvif_responder</a>
  &#8226;   <a href="#orchestrator.media.stream_worker">orchestrator.media.stream_worker</a>
  &#8226;   <a href="#orchestrator.scheduler.event_scheduler">orchestrator.scheduler.event_scheduler</a>
@@ -13989,6 +13992,7 @@ imported by:
  &#8226;   <a href="#httpx._urlparse">httpx._urlparse</a>
  &#8226;   <a href="#httpx._urls">httpx._urls</a>
  &#8226;   <a href="#httpx._utils">httpx._utils</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.supervisor.health_watchdog">orchestrator.supervisor.health_watchdog</a>
  &#8226;   <a href="#starlette.testclient">starlette.testclient</a>
 
@@ -15964,6 +15968,7 @@ imported by:
  &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#multiprocessing.util">multiprocessing.util</a>
  &#8226;   <a href="#orchestrator.api.app">orchestrator.api.app</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.media.onvif_responder">orchestrator.media.onvif_responder</a>
  &#8226;   <a href="#orchestrator.media.stream_manager">orchestrator.media.stream_manager</a>
  &#8226;   <a href="#orchestrator.media.stream_worker">orchestrator.media.stream_worker</a>
@@ -17519,9 +17524,18 @@ imported by:
 <div class="node">
   <a name="orchestrator.media.mediamtx_supervisor"></a>
   <a target="code" href="///C:/dev/avigilon-rtsp-access-sim/orchestrator/media/mediamtx_supervisor.py" type="text/plain"><tt>orchestrator.media.mediamtx_supervisor</tt></a>
-<span class="moduletype">InvalidSourceModule</span>  <div class="import">
+<span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#orchestrator.media">orchestrator.media</a>
+    <a href="#__future__">__future__</a>
+ &#8226;   <a href="#asyncio">asyncio</a>
+ &#8226;   <a href="#contextlib">contextlib</a>
+ &#8226;   <a href="#httpx">httpx</a>
+ &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#orchestrator.media">orchestrator.media</a>
+ &#8226;   <a href="#orchestrator.media.stream_worker">orchestrator.media.stream_worker</a>
+ &#8226;   <a href="#pathlib">pathlib</a>
+ &#8226;   <a href="#subprocess">subprocess</a>
+ &#8226;   <a href="#sys">sys</a>
 
   </div>
   <div class="import">
@@ -17662,7 +17676,8 @@ imports:
   </div>
   <div class="import">
 imported by:
-    <a href="#orchestrator.media.stream_manager">orchestrator.media.stream_manager</a>
+    <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
+ &#8226;   <a href="#orchestrator.media.stream_manager">orchestrator.media.stream_manager</a>
  &#8226;   <a href="#orchestrator.scheduler.event_scheduler">orchestrator.scheduler.event_scheduler</a>
  &#8226;   <a href="#orchestrator.supervisor.health_watchdog">orchestrator.supervisor.health_watchdog</a>
 
@@ -18765,6 +18780,7 @@ imported by:
  &#8226;   <a href="#orchestrator.api.app">orchestrator.api.app</a>
  &#8226;   <a href="#orchestrator.api.routes_streams">orchestrator.api.routes_streams</a>
  &#8226;   <a href="#orchestrator.media.media_prober">orchestrator.media.media_prober</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.media.pipeline_builder">orchestrator.media.pipeline_builder</a>
  &#8226;   <a href="#orchestrator.media.runtime_paths">orchestrator.media.runtime_paths</a>
  &#8226;   <a href="#orchestrator.media.stream_manager">orchestrator.media.stream_manager</a>
@@ -29828,6 +29844,7 @@ imported by:
  &#8226;   <a href="#click.shell_completion">click.shell_completion</a>
  &#8226;   <a href="#http.server">http.server</a>
  &#8226;   <a href="#multiprocessing.util">multiprocessing.util</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.media.stream_worker">orchestrator.media.stream_worker</a>
  &#8226;   <a href="#orchestrator.supervisor.port_manager">orchestrator.supervisor.port_manager</a>
  &#8226;   <a href="#os">os</a>
@@ -29980,6 +29997,7 @@ imported by:
  &#8226;   <a href="#multiprocessing.synchronize">multiprocessing.synchronize</a>
  &#8226;   <a href="#multiprocessing.util">multiprocessing.util</a>
  &#8226;   <a href="#ntpath">ntpath</a>
+ &#8226;   <a href="#orchestrator.media.mediamtx_supervisor">orchestrator.media.mediamtx_supervisor</a>
  &#8226;   <a href="#orchestrator.media.runtime_paths">orchestrator.media.runtime_paths</a>
  &#8226;   <a href="#orchestrator.media.stream_worker">orchestrator.media.stream_worker</a>
  &#8226;   <a href="#orchestrator.supervisor.win32_power">orchestrator.supervisor.win32_power</a>

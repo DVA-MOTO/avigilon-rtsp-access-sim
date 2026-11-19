@@ -47,20 +47,17 @@ class EmbeddedMediaMTXSupervisor:
         creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         self._job = _Win32JobObject()
         try:
-            try:
             self._proc = await asyncio.create_subprocess_exec(
-            str(self._exe),
-            str(self._cfg),
-            stdout=asyncio.subprocess.DEVNULL,
-            stderr=asyncio.subprocess.DEVNULL,
-            creationflags=creationflags,
-        )
-                except OSError as exc:
+                str(self._exe),
+                str(self._cfg),
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+                creationflags=creationflags,
+            )
+        except OSError as exc:
             logger.warning("Embedded MediaMTX could not start (%s)", exc)
             return
-                except OSError as exc:
-            logger.warning("Embedded MediaMTX could not start (%s)", exc)
-            return
+
         if self._proc.pid is not None:
             self._job.assign_pid(self._proc.pid)
 
