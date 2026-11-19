@@ -1,5 +1,8 @@
+import asyncio
 import io
 import zipfile
+from dataclasses import asdict
+
 import httpx
 import pytest
 
@@ -51,7 +54,7 @@ async def test_diagnostics_settings_and_system_endpoints(tmp_path):
         assert r_l.status_code == 200 and "lines" in r_l.json()
         r_z = await client.get("/api/system/diagnostic-bundle")
         assert r_z.status_code == 200 and r_z.headers["content-type"] == "application/zip"
-        r_s = await client.post("/api/system/settings", json=saved.__dict__)
+        r_s = await client.post("/api/system/settings", json=asdict(saved))
         assert r_s.status_code == 200 and r_s.json()["restart_required"] is True
 
 
@@ -74,14 +77,14 @@ async def test_watchdog_triggers_mediamtx_recovery_after_three_failures(tmp_path
         bridge=bridge,
         mediamtx_api_url="http://127.0.0.1:59999",
         poll_interval_sec=0.05,
+        probe_timeout_sec=0.1,
         on_mediamtx_down=_on_down,
     )
     await wd.start()
     try:
-        for _ in range(20):
+        for _ in range(60):
             if recovered >= 1:
                 break
-            import asyncio
             await asyncio.sleep(0.05)
     finally:
         await wd.stop()

@@ -39,6 +39,7 @@ class HealthWatchdog:
         mediamtx_api_url: str = "http://127.0.0.1:9997",
         poll_interval_sec: float = 2.0,
         stall_threshold_polls: int = 3,
+        probe_timeout_sec: float = 2.0,
         on_mediamtx_down: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self._stream_manager = stream_manager
@@ -46,6 +47,7 @@ class HealthWatchdog:
         self._api_url = mediamtx_api_url.rstrip("/")
         self._poll_interval_sec = poll_interval_sec
         self._stall_threshold_polls = stall_threshold_polls
+        self._probe_timeout_sec = probe_timeout_sec
         self._on_mediamtx_down = on_mediamtx_down
 
         self._last_bytes: dict[str, int] = {}
@@ -86,7 +88,7 @@ class HealthWatchdog:
         set_prevent_sleep(False)
 
     async def _poll_loop(self) -> None:
-        async with httpx.AsyncClient(timeout=2.0) as client:
+        async with httpx.AsyncClient(timeout=self._probe_timeout_sec) as client:
             while not self._stop_event.is_set():
                 try:
                     await self._inspect_once(client)
