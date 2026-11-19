@@ -1,9 +1,16 @@
 param([switch]$DevMode)
-$Root = $PSScriptRoot
-$env:AVIGILON_SIM_ROOT = $Root
-$PyExe = if ($DevMode) { Join-Path $Root ".venv\Scripts\python.exe" } else { Join-Path $Root "AvigilonSimOrchestrator.exe" }
 
-$portsJson = & $PyExe -c "import json; from dataclasses import asdict; from pathlib import Path; from orchestrator.supervisor.port_manager import resolve_simulator_ports, render_runtime_mediamtx_config, write_active_ports_file; p = resolve_simulator_ports(); write_active_ports_file(Path(r'$Root\data'), p); render_runtime_mediamtx_config(Path(r'$Root\deploy\windows\mediamtx.yml'), Path(r'$Root\data\mediamtx.runtime.yml'), p); print(json.dumps(asdict(p)))"
+$Root = if (Test-Path (Join-Path $PSScriptRoot "bin\mediamtx.exe")) {
+    $PSScriptRoot
+} else {
+    (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
+$env:AVIGILON_SIM_ROOT = $Root
+
+$PyExe = if ($DevMode) { Join-Path $Root ".venv\Scripts\python.exe" } else { Join-Path $Root "AvigilonSimOrchestrator.exe" }
+$resolveArgs = if ($DevMode) { @("-m", "orchestrator", "--resolve-ports") } else { @("--resolve-ports") }
+
+$portsJson = & $PyExe @resolveArgs
 $ports = $portsJson | ConvertFrom-Json
 
 $env:AVIGILON_SIM_HTTP_PORT = "$($ports.http_port)"
