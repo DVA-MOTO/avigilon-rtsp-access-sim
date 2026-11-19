@@ -12,6 +12,7 @@ from orchestrator.media.runtime_paths import RuntimeEnvironment
 from orchestrator.media.stream_manager import StreamManager
 from orchestrator.scheduler.event_scheduler import EventScheduler
 from orchestrator.serial_bridge.bridge_driver import HardwareBridgeDriver
+from orchestrator.serial_bridge.pico_flasher import PicoFlasher
 from orchestrator.storage.database import DatabaseManager
 from orchestrator.storage.models import TriggerAuditRecord
 from orchestrator.storage.repositories import SimulatorRepository
@@ -62,6 +63,7 @@ class AppContainer:
     builder: GStreamerPipelineBuilder
     stream_manager: StreamManager
     bridge: HardwareBridgeDriver
+    flasher: PicoFlasher
     scheduler: EventScheduler
     watchdog: HealthWatchdog
     onvif: OnvifProfileSService
@@ -77,7 +79,7 @@ class AppContainer:
         return {
             "type": "telemetry",
             "ports": asdict(self.ports),
-            "bridge": asdict(self.bridge.telemetry()),
+            "bridge": asdict(self.bridge.telemetry()), "flasher": asdict(self.flasher.telemetry()),
             "watchdog": asdict(self.watchdog.status()),
             "streams": [asdict(s) for s in self.stream_manager.get_all_snapshots()],
         }

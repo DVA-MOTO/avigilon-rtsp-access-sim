@@ -89,3 +89,11 @@ export interface WatchdogStatus {
   stall_recoveries: number;
   last_check_error: string | null;
 }
+export interface PicoFlashTelemetry {
+  state: string;
+  bootsel_drive: string | null;
+  auto_flash_enabled: boolean;
+  firmware_available: boolean;
+  last_message: string | null;
+  last_flashed_at: string | null;
+}

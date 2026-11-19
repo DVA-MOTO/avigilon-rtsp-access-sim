@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import asdict
-from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
 from orchestrator.api.state import AppContainer, get_container
@@ -10,7 +10,7 @@ from orchestrator.api.state import AppContainer, get_container
 router = APIRouter(tags=["system"])
 
 
-class DryRunToggle(BaseModel):
+class BoolToggle(BaseModel):
     enabled: bool
 
 
@@ -39,11 +39,29 @@ async def get_telemetry(container: AppContainer = Depends(get_container)) -> dic
 
 @router.post("/api/bridge/dry-run")
 async def set_bridge_dry_run(
-    payload: DryRunToggle,
+    payload: BoolToggle,
     container: AppContainer = Depends(get_container),
 ) -> dict[str, bool]:
     container.bridge.set_dry_run(payload.enabled)
     return {"dry_run": container.bridge.dry_run}
+
+
+@router.post("/api/bridge/flash")
+async def flash_pico_bridge(container: AppContainer = Depends(get_container)) -> dict[str, object]:
+    try:
+        tel = await container.flasher.flash_pico(allow_serial_reboot=True)
+        return asdict(tel)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/api/bridge/auto-flash")
+async def set_pico_auto_flash(
+    payload: BoolToggle,
+    container: AppContainer = Depends(get_container),
+) -> dict[str, bool]:
+    container.flasher.set_auto_flash(payload.enabled)
+    return {"auto_flash_enabled": container.flasher.auto_flash_enabled}
 
 
 @router.websocket("/ws/telemetry")

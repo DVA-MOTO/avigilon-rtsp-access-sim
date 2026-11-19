@@ -1,10 +1,14 @@
 import { Activity, BookOpen, Cpu, Download, ShieldAlert, Upload } from 'lucide-react';
-import type { BridgeTelemetry, WatchdogStatus } from '../types';
+import type { BridgeTelemetry, PicoFlashTelemetry, WatchdogStatus } from '../types';
 
 interface Props {
   bridge: BridgeTelemetry | null;
+  flasher: PicoFlashTelemetry | null;
+  flashing: boolean;
   watchdog: WatchdogStatus | null;
   onToggleDryRun: (enabled: boolean) => void;
+  onProgramPico: () => void;
+  onToggleAutoFlash: (enabled: boolean) => void;
   onExportScenario: () => void;
   onImportScenario: (file: File) => void;
   onOpenHelp: () => void;
@@ -12,13 +16,18 @@ interface Props {
 
 export function BridgeStatusBar({
   bridge,
+  flasher,
+  flashing,
   watchdog,
   onToggleDryRun,
+  onProgramPico,
+  onToggleAutoFlash,
   onExportScenario,
   onImportScenario,
   onOpenHelp,
 }: Props) {
   const bridgeOk = Boolean(bridge?.connected || bridge?.dry_run);
+  const autoFlash = flasher?.auto_flash_enabled ?? true;
   return (
     <header className="topbar">
       <div className="brand">
@@ -28,14 +37,14 @@ export function BridgeStatusBar({
       <div className="badges">
         <span
           className={`pill ${watchdog?.mediamtx_reachable ? 'ok' : 'err'}`}
-          title="Local MediaMTX RTSP/WebRTC broker status. Automatically started and supervised by the simulator."
+          title="Local MediaMTX RTSP/WebRTC broker status."
         >
           <Activity size={14} />
           MediaMTX: {watchdog?.mediamtx_reachable ? `ONLINE (${watchdog.active_paths} paths)` : 'OFFLINE'}
         </span>
         <span
           className={`pill ${bridge?.dry_run ? 'warn' : bridgeOk ? 'ok' : 'err'}`}
-          title="USB Serial connection to the RP2040 Raspberry Pi Pico card bridge. Enable Dry-Run to test without hardware."
+          title="USB Serial connection to the RP2040 Raspberry Pi Pico card bridge."
         >
           <ShieldAlert size={14} />
           {bridge?.dry_run
@@ -44,6 +53,23 @@ export function BridgeStatusBar({
               ? `Bridge: ${bridge.port} (${bridge.firmware_version ?? 'RP2040'})`
               : 'Bridge: DISCONNECTED'}
         </span>
+        <button
+          type="button"
+          className="ok"
+          disabled={flashing}
+          title="Push avigilon_card_bridge_pico.uf2 firmware to a connected or BOOTSEL Raspberry Pi Pico"
+          onClick={onProgramPico}
+        >
+          <Cpu size={14} /> {flashing ? 'Programming Pico...' : 'Program Pico'}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          title="Automatically flash any blank or BOOTSEL Raspberry Pi Pico when plugged into USB"
+          onClick={() => onToggleAutoFlash(!autoFlash)}
+        >
+          Auto-Flash: {autoFlash ? 'ON' : 'OFF'}
+        </button>
         <button
           type="button"
           className={bridge?.dry_run ? 'ok' : 'secondary'}

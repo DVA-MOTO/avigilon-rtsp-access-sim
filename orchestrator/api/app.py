@@ -22,6 +22,7 @@ from orchestrator.media.runtime_paths import resolve_runtime_environment
 from orchestrator.media.stream_manager import StreamManager
 from orchestrator.scheduler.event_scheduler import EventScheduler
 from orchestrator.serial_bridge.bridge_driver import HardwareBridgeDriver
+from orchestrator.serial_bridge.pico_flasher import PicoFlasher
 from orchestrator.storage.database import DatabaseManager
 from orchestrator.storage.repositories import SimulatorRepository
 from orchestrator.supervisor.health_watchdog import HealthWatchdog
@@ -45,10 +46,16 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
     builder = GStreamerPipelineBuilder(runtime)
     stream_manager = StreamManager(runtime=runtime, prober=prober, builder=builder, rtsp_port=rtsp_port)
     bridge = HardwareBridgeDriver(preferred_port=preferred_com, dry_run=dry_run)
+    flasher = PicoFlasher(
+        uf2_path=runtime.bin_dir / "avigilon_card_bridge_pico.uf2",
+        get_connected_port=lambda: bridge.telemetry().port,
+        disconnect_bridge=bridge._disconnect,
+    )
     scheduler = EventScheduler(repo=repo, stream_manager=stream_manager, bridge=bridge)
     watchdog = HealthWatchdog(
         stream_manager=stream_manager,
         bridge=bridge,
+        flasher=flasher,
         mediamtx_api_url=f"http://127.0.0.1:{active_ports.mediamtx_api_port}",
     )
     onvif = OnvifProfileSService(repo=repo, http_port=http_port, rtsp_port=rtsp_port)
@@ -67,6 +74,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
         builder=builder,
         stream_manager=stream_manager,
         bridge=bridge,
+        flasher=flasher,
         scheduler=scheduler,
         watchdog=watchdog,
         onvif=onvif,
@@ -82,6 +90,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
         await db.initialize()
         await mtx_supervisor.ensure_running()
         await bridge.start()
+        await flasher.start()
 
         for stream in await repo.list_streams():
             if not stream.enabled:
@@ -110,6 +119,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
         await watchdog.stop()
         await scheduler.stop()
         await stream_manager.stop_all()
+        await flasher.stop()
         await bridge.stop()
         await mtx_supervisor.stop()
 

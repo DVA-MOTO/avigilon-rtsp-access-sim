@@ -6,7 +6,7 @@ import { HelpGuideModal } from './components/HelpGuideModal';
 import { TimelineEditor } from './components/TimelineEditor';
 import type {
   AuditRecord,
-  BridgeTelemetry,
+  BridgeTelemetry, PicoFlashTelemetry,
   CredentialFormat,
   PanelTarget,
   ScheduledEvent,
@@ -23,6 +23,9 @@ export function App() {
   const [audit, setAudit] = useState<AuditRecord[]>([]);
   const [mediaFiles, setMediaFiles] = useState<string[]>([]);
   const [bridge, setBridge] = useState<BridgeTelemetry | null>(null);
+  const [flasher, setFlasher] = useState<PicoFlashTelemetry | null>(null);
+  const [flashing, setFlashing] = useState<boolean>(false);
+  const [infoBanner, setInfoBanner] = useState<string | null>(null);
   const [watchdog, setWatchdog] = useState<WatchdogStatus | null>(null);
   const [liveWorkers, setLiveWorkers] = useState<Record<string, WorkerSnapshot>>({});
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export function App() {
         const data = JSON.parse(msg.data);
         if (data.type === 'telemetry') {
           setBridge(data.bridge);
+          if (data.flasher) setFlasher(data.flasher);
           if (data.ports) setActivePorts(data.ports);
           setWatchdog(data.watchdog);
           const map: Record<string, WorkerSnapshot> = {};
@@ -132,6 +136,33 @@ export function App() {
       <HelpGuideModal open={helpOpen} onClose={() => setHelpOpen(false)} httpPort={activePorts.http_port} rtspPort={activePorts.rtsp_port} />
       <BridgeStatusBar
         bridge={bridge}
+        flasher={flasher}
+        flashing={flashing}
+        onProgramPico={async () => {
+          setFlashing(true);
+          setErrorBanner(null);
+          try {
+            const res = await fetch('/api/bridge/flash', { method: 'POST' });
+            const body = await res.json();
+            if (!res.ok) {
+              setErrorBanner(body.detail ?? 'Failed to program Pico');
+            } else {
+              setFlasher(body);
+              setInfoBanner(body.last_message ?? 'Pico programmed successfully!');
+            }
+          } catch (err) {
+            setErrorBanner(String(err));
+          } finally {
+            setFlashing(false);
+          }
+        }}
+        onToggleAutoFlash={async (enabled) => {
+          await fetch('/api/bridge/auto-flash', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled }),
+          });
+        }}
         watchdog={watchdog}
         onToggleDryRun={async (enabled) => {
           await fetch('/api/bridge/dry-run', {
@@ -160,6 +191,11 @@ export function App() {
         }}
       />
 
+      {infoBanner && (
+        <div className="pill ok" style={{ borderRadius: 8, padding: '10px 14px' }}>
+          {infoBanner}
+        </div>
+      )}
       {errorBanner && (
         <div className="pill err" style={{ borderRadius: 8, padding: '10px 14px' }}>
           {errorBanner}
