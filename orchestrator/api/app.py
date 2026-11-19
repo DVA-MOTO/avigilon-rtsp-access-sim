@@ -16,6 +16,7 @@ from orchestrator.api.routes_streams import router as streams_router
 from orchestrator.api.routes_system import router as system_router
 from orchestrator.api.state import AppContainer
 from orchestrator.media.media_prober import MediaProber
+from orchestrator.media.mediamtx_supervisor import EmbeddedMediaMTXSupervisor
 from orchestrator.media.onvif_responder import OnvifProfileSService
 from orchestrator.media.pipeline_builder import GStreamerPipelineBuilder
 from orchestrator.media.runtime_paths import resolve_runtime_environment
@@ -26,8 +27,12 @@ from orchestrator.serial_bridge.pico_flasher import PicoFlasher
 from orchestrator.storage.database import DatabaseManager
 from orchestrator.storage.repositories import SimulatorRepository
 from orchestrator.supervisor.health_watchdog import HealthWatchdog
-from orchestrator.media.mediamtx_supervisor import EmbeddedMediaMTXSupervisor
-from orchestrator.supervisor.port_manager import PortAllocation, render_runtime_mediamtx_config, resolve_simulator_ports, write_active_ports_file
+from orchestrator.supervisor.port_manager import (
+    PortAllocation,
+    render_runtime_mediamtx_config,
+    resolve_simulator_ports,
+    write_active_ports_file,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +63,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
         mediamtx_api_url=f"http://127.0.0.1:{active_ports.mediamtx_api_port}",
     )
     onvif = OnvifProfileSService(repo=repo, http_port=http_port, rtsp_port=rtsp_port)
+
     write_active_ports_file(runtime.data_dir, active_ports)
     runtime_mtx_cfg = runtime.data_dir / "mediamtx.runtime.yml"
     template_mtx_cfg = runtime.app_root / "deploy" / "windows" / "mediamtx.yml"
@@ -67,7 +73,6 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
 
     container = AppContainer(
         runtime=runtime,
-        flasher=flasher,
         db=db,
         repo=repo,
         prober=prober,
@@ -107,7 +112,11 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
                         gop_seconds=stream.gop_seconds,
                     )
                     if meta.duration_ms != stream.duration_ms:
-                        await repo.update_stream(stream.id, payload=type("_U", (), {"model_dump": lambda self, **kw: {}})(), duration_ms=meta.duration_ms)  # type: ignore[arg-type]
+                        await repo.update_stream(
+                            stream.id,
+                            payload=type("_U", (), {"model_dump": lambda self, **kw: {}})(),  # type: ignore[arg-type]
+                            duration_ms=meta.duration_ms,
+                        )
                 except Exception as exc:
                     logger.error("Failed to auto-start stream '%s': %s", stream.slug, exc)
 

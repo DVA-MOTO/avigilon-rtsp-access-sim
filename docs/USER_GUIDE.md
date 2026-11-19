@@ -10,7 +10,7 @@ At startup, the simulator probes its required ports (`8080` Web UI, `8554` RTSP,
 
 ## 2. Adding & Starting an RTSP Camera Stream
 1. In the left **RTSP Video Streams** panel, click **Choose MP4 / MKV File** to upload a local surveillance clip into `media_library\`.
-2. Enter an **RTSP Slug** (letters, numbers, hyphens, underscores â€” e.g., `lobby-door`) and a **Camera Name** (e.g., `Main Lobby Door`).
+2. Enter an **RTSP Slug** (letters, numbers, hyphens, underscores — e.g., `lobby-door`) and a **Camera Name** (e.g., `Main Lobby Door`).
 3. Select the uploaded file from **Media File** and click **Add & Start RTSP Stream**.
 4. The backend automatically normalizes the clip into a cached constant-frame-rate H.264 MPEG-TS loop (`data\normalized_cache\`) with zero B-frames and a fixed 1.0-second GOP so Avigilon Unity and Alta Cloud Connectors never drop offline across loop boundaries.
 5. Click **Copy URL** on the stream card to copy its live `rtsp://` address.
@@ -28,7 +28,8 @@ At startup, the simulator probes its required ports (`8080` Web UI, `8554` RTSP,
    - **Every N Loops**: Set to `1` to fire on every video loop, or `N` to fire every Nth loop.
 5. Click **Add Trigger**. Gold pins appear on the timeline bar; the green bar tracks live RTSP playback PTS in real time.
 
-## 4. Bench Testing & Scenario Portability
+## 4. Hardware Bridge Programming, Bench Testing & Scenario Portability
+- **`Program Pico` & `Auto-Flash: ON`**: Plugging in a brand-new Raspberry Pi Pico H (or holding `BOOTSEL` while plugging in USB) automatically flashes `bin\avigilon_card_bridge_pico.uf2` when `Auto-Flash: ON` is enabled; click **`Program Pico`** anytime to push a firmware update over USB without pressing physical buttons.
 - **Fire Card Now (Bench Test)**: Immediately transmits the configured credential to the selected panel without waiting for the video timeline.
 - **Enable Dry-Run**: Logs simulated badge reads in the **Live Simulated Card Read Audit Log** (`DRY_RUN` status) when testing without a Raspberry Pi Pico connected.
 - **Export / Import JSON**: Save or restore complete multi-camera + access event test scenarios across workstations.

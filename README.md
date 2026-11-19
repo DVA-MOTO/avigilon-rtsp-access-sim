@@ -9,10 +9,11 @@ A deterministic, self-healing multi-stream RTSP video server synchronized with p
 4. **Operator Web UI**: Browser dashboard for video scrubbing, millisecond trigger programming, live telemetry, and scenario import/export.
 
 ## Top Status Bar Indicators
-- **`MediaMTX: ONLINE / OFFLINE`**: Shows whether the local RTSP/WebRTC broker is running and reachable. If `OFFLINE`, ensure MediaMTX is running (or launch via `Run-DevSimulator.ps1` / `Start-PortableSimulator.ps1`).
+- **`MediaMTX: ONLINE / OFFLINE`**: Shows whether the local RTSP/WebRTC broker is running and reachable. The orchestrator automatically launches and supervises MediaMTX on startup.
 - **`Bridge: CONNECTED / DISCONNECTED / DRY-RUN MODE`**: Shows USB serial connection state to the Raspberry Pi Pico H card bridge. Click **Enable Dry-Run** to test and log scheduled or manual badge reads without physical hardware connected.
+- **`Program Pico` & `Auto-Flash: ON/OFF`**: Automatically detects a brand-new or `BOOTSEL` Raspberry Pi Pico H when plugged into USB and pushes `bin\avigilon_card_bridge_pico.uf2`, or reboots an active Pico into `BOOTSEL` mode over USB for one-click firmware updates.
 
 ## Documentation Index
 - **[Operator User Guide](docs/USER_GUIDE.md)**: Step-by-step guide to uploading videos, scrubbing timelines, programming card reads, and calibrating VMS latency offsets.
-- **[Hardware Bridge & Panel Wiring Guide](docs/HARDWARE_SETUP.md)**: Flashing the RP2040 firmware and wiring Wiegand/OSDP to **Mercury MP1501** and **Avigilon OP-CR-SDC** panels.
+- **[Hardware Bridge & Panel Wiring Guide](docs/HARDWARE_SETUP.md)**: Automated and one-click RP2040 firmware flashing plus Wiegand/OSDP wiring for **Mercury MP1501** and **Avigilon OP-CR-SDC** panels.
 - **[Avigilon Unity & Alta VMS Integration Guide](docs/VMS_INTEGRATION.md)**: Registering simulated cameras (ONVIF & manual RTSP), linking doors in Unity/ACM, and configuring NTP time synchronization.
