@@ -16,3 +16,7 @@
 | **EPIC-3** | Wiegand and OSDP Hardware Bridge Firmware and USB Serial Driver | P0 (Critical) | COMPLETED |
 | **EPIC-4** | Web Timeline Operator UI and Hot-Reloadable Event API | P1 (High) | COMPLETED |
 | **EPIC-5** | Portable Bundle Packager, Inno Setup Installer & Watchdog Verification | P0 (Critical) | COMPLETED |
+
+### Phase 2B — Operator UX Polish & Native Service Controller (`EPIC-6` & `EPIC-7`)
+- **EPIC-6 (Upload/Transcode Progress & Continuous Looping):** IN PROGRESS
+- **EPIC-7 (Native Windows System Tray Service Controller):** NOT STARTED
