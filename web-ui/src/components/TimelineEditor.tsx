@@ -29,14 +29,7 @@ function formatMs(ms: number): string {
 }
 
 export function TimelineEditor({
-  stream,
-  liveWorker,
-  targets,
-  events,
-  onCreateEvent,
-  onDeleteEvent,
-  onFireEventNow,
-  onFireManual,
+  stream, liveWorker, targets, events, onCreateEvent, onDeleteEvent, onFireEventNow, onFireManual,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [scrubMs, setScrubMs] = useState<number>(0);
@@ -48,6 +41,8 @@ export function TimelineEditor({
   const [rawHex, setRawHex] = useState<string>('');
   const [offsetMs, setOffsetMs] = useState<number>(0);
   const [loopInterval, setLoopInterval] = useState<number>(1);
+  const [addingEvent, setAddingEvent] = useState<boolean>(false);
+  const [firingManual, setFiringManual] = useState<boolean>(false);
 
   const effectiveTargetId = targetId || targets[0]?.id || '';
   const durationMs = Math.max(1, stream.duration_ms || 10000);
@@ -62,28 +57,27 @@ export function TimelineEditor({
     }
   };
 
-  const handleCaptureFrame = () => {
-    if (videoRef.current) {
-      setScrubMs(Math.round(videoRef.current.currentTime * 1000));
-    }
-  };
-
   const handleAddEvent = async (e: FormEvent) => {
     e.preventDefault();
-    if (!effectiveTargetId) return;
-    await onCreateEvent({
-      stream_id: stream.id,
-      panel_target_id: effectiveTargetId,
-      label: label.trim() || 'Badge Read',
-      trigger_pts_ms: scrubMs,
-      latency_offset_ms: offsetMs,
-      credential_format: format,
-      facility_code: facilityCode,
-      card_number: cardNumber,
-      raw_hex: format === 'RAW_HEX' ? rawHex.trim() : null,
-      loop_interval: loopInterval,
-      enabled: true,
-    });
+    if (!effectiveTargetId || addingEvent) return;
+    setAddingEvent(true);
+    try {
+      await onCreateEvent({
+        stream_id: stream.id,
+        panel_target_id: effectiveTargetId,
+        label: label.trim() || 'Badge Read',
+        trigger_pts_ms: scrubMs,
+        latency_offset_ms: offsetMs,
+        credential_format: format,
+        facility_code: facilityCode,
+        card_number: cardNumber,
+        raw_hex: format === 'RAW_HEX' ? rawHex.trim() : null,
+        loop_interval: loopInterval,
+        enabled: true,
+      });
+    } finally {
+      setAddingEvent(false);
+    }
   };
 
   return (
@@ -100,12 +94,11 @@ export function TimelineEditor({
         key={stream.id}
         className="video-box"
         controls
+        loop
         muted
         src={`/api/streams/${stream.id}/preview.mp4`}
         onTimeUpdate={() => {
-          if (videoRef.current) {
-            setScrubMs(Math.round(videoRef.current.currentTime * 1000));
-          }
+          if (videoRef.current) setScrubMs(Math.round(videoRef.current.currentTime * 1000));
         }}
       />
 
@@ -121,17 +114,12 @@ export function TimelineEditor({
         <div className="timeline-live" style={{ left: `${(livePtsMs / durationMs) * 100}%` }} />
         <div className="timeline-scrub" style={{ left: `${(scrubMs / durationMs) * 100}%` }} />
         {events.map((ev) => (
-          <div
-            key={ev.id}
-            className="timeline-pin"
-            title={`${ev.label} @ ${formatMs(ev.trigger_pts_ms)}`}
-            style={{ left: `${(ev.trigger_pts_ms / durationMs) * 100}%` }}
-          />
+          <div key={ev.id} className="timeline-pin" title={`${ev.label} @ ${formatMs(ev.trigger_pts_ms)}`} style={{ left: `${(ev.trigger_pts_ms / durationMs) * 100}%` }} />
         ))}
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <button type="button" className="secondary" onClick={handleCaptureFrame}>
+        <button type="button" className="secondary" onClick={() => videoRef.current && setScrubMs(Math.round(videoRef.current.currentTime * 1000))}>
           <Crosshair size={14} /> Capture Frame ({formatMs(scrubMs)})
         </button>
         <button type="button" className="secondary" onClick={() => seekToMs(scrubMs - 100)}>-100ms</button>
@@ -141,46 +129,38 @@ export function TimelineEditor({
         <button
           type="button"
           className="ok"
-          onClick={() =>
-            onFireManual({
-              panel_target_id: effectiveTargetId,
-              credential_format: format,
-              facility_code: facilityCode,
-              card_number: cardNumber,
-              raw_hex: format === 'RAW_HEX' ? rawHex.trim() : null,
-            })
-          }
+          disabled={firingManual || !effectiveTargetId}
+          onClick={async () => {
+            setFiringManual(true);
+            try {
+              await onFireManual({
+                panel_target_id: effectiveTargetId,
+                credential_format: format,
+                facility_code: facilityCode,
+                card_number: cardNumber,
+                raw_hex: format === 'RAW_HEX' ? rawHex.trim() : null,
+              });
+            } finally {
+              setFiringManual(false);
+            }
+          }}
         >
-          <Zap size={14} /> Fire Card Now (Bench Test)
+          <Zap size={14} /> {firingManual ? 'Transmitting...' : 'Fire Card Now (Bench Test)'}
         </button>
       </div>
 
       <form onSubmit={handleAddEvent} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="form-row">
-          <label>
-            Event Label
-            <input value={label} onChange={(e) => setLabel(e.target.value)} required />
-          </label>
+          <label>Event Label<input value={label} onChange={(e) => setLabel(e.target.value)} required /></label>
           <label>
             Target Access Panel / Reader
             <select value={effectiveTargetId} onChange={(e) => setTargetId(e.target.value)}>
-              {targets.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
+              {targets.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </label>
-          <label>
-            Trigger PTS (ms)
-            <input type="number" min={0} max={durationMs} value={scrubMs} onChange={(e) => setScrubMs(Number(e.target.value))} />
-          </label>
-          <label>
-            VMS Offset (ms)
-            <input type="number" min={-10000} max={10000} value={offsetMs} onChange={(e) => setOffsetMs(Number(e.target.value))} />
-          </label>
+          <label>Trigger PTS (ms)<input type="number" min={0} max={durationMs} value={scrubMs} onChange={(e) => setScrubMs(Number(e.target.value))} /></label>
+          <label>VMS Offset (ms)<input type="number" min={-10000} max={10000} value={offsetMs} onChange={(e) => setOffsetMs(Number(e.target.value))} /></label>
         </div>
-
         <div className="form-row">
           <label>
             Credential Format
@@ -195,28 +175,16 @@ export function TimelineEditor({
           </label>
           {format !== 'RAW_HEX' ? (
             <>
-              <label>
-                Facility Code
-                <input type="number" min={0} value={facilityCode} onChange={(e) => setFacilityCode(Number(e.target.value))} />
-              </label>
-              <label>
-                Card Number
-                <input type="number" min={0} value={cardNumber} onChange={(e) => setCardNumber(Number(e.target.value))} />
-              </label>
+              <label>Facility Code<input type="number" min={0} value={facilityCode} onChange={(e) => setFacilityCode(Number(e.target.value))} /></label>
+              <label>Card Number<input type="number" min={0} value={cardNumber} onChange={(e) => setCardNumber(Number(e.target.value))} /></label>
             </>
           ) : (
-            <label>
-              Raw Hex Payload
-              <input placeholder="DEADBEEF01" value={rawHex} onChange={(e) => setRawHex(e.target.value)} required />
-            </label>
+            <label>Raw Hex Payload<input placeholder="DEADBEEF01" value={rawHex} onChange={(e) => setRawHex(e.target.value)} required /></label>
           )}
-          <label>
-            Every N Loops
-            <input type="number" min={1} max={1000} value={loopInterval} onChange={(e) => setLoopInterval(Number(e.target.value))} />
-          </label>
+          <label>Every N Loops<input type="number" min={1} max={1000} value={loopInterval} onChange={(e) => setLoopInterval(Number(e.target.value))} /></label>
           <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-            <button type="submit" style={{ width: '100%', justifyContent: 'center' }}>
-              <Plus size={15} /> Add Trigger @ {formatMs(scrubMs)}
+            <button type="submit" disabled={addingEvent} style={{ width: '100%', justifyContent: 'center' }}>
+              <Plus size={15} /> {addingEvent ? 'Saving...' : `Add Trigger @ ${formatMs(scrubMs)}`}
             </button>
           </div>
         </div>
@@ -224,53 +192,29 @@ export function TimelineEditor({
 
       <table>
         <thead>
-          <tr>
-            <th>PTS</th>
-            <th>Offset</th>
-            <th>Label</th>
-            <th>Target Controller</th>
-            <th>Credential</th>
-            <th>Cadence</th>
-            <th>Actions</th>
-          </tr>
+          <tr><th>PTS</th><th>Offset</th><th>Label</th><th>Target Controller</th><th>Credential</th><th>Cadence</th><th>Actions</th></tr>
         </thead>
         <tbody>
           {events.length === 0 ? (
-            <tr>
-              <td colSpan={7} style={{ color: 'var(--muted)' }}>
-                No timestamp triggers configured for this stream yet.
-              </td>
-            </tr>
-          ) : (
-            events.map((ev) => {
-              const tgt = targets.find((t) => t.id === ev.panel_target_id);
-              return (
-                <tr key={ev.id}>
-                  <td className="mono">{formatMs(ev.trigger_pts_ms)}</td>
-                  <td className="mono">{ev.latency_offset_ms >= 0 ? `+${ev.latency_offset_ms}` : ev.latency_offset_ms}ms</td>
-                  <td>{ev.label}</td>
-                  <td>{tgt?.name ?? ev.panel_target_id}</td>
-                  <td className="mono">
-                    {ev.credential_format === 'RAW_HEX'
-                      ? `HEX:${ev.raw_hex}`
-                      : `${ev.credential_format} FC:${ev.facility_code} CN:${ev.card_number}`}
-                  </td>
-                  <td>Every {ev.loop_interval}x</td>
-                  <td style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" className="secondary" onClick={() => seekToMs(ev.trigger_pts_ms)} title="Seek">
-                      <Play size={12} />
-                    </button>
-                    <button type="button" className="ok" onClick={() => onFireEventNow(ev.id)} title="Fire Now">
-                      <Zap size={12} />
-                    </button>
-                    <button type="button" className="danger" onClick={() => onDeleteEvent(ev.id)} title="Delete">
-                      <Trash2 size={12} />
-                    </button>
-                  </td>
-                </tr>
-              );
-            })
-          )}
+            <tr><td colSpan={7} style={{ color: 'var(--muted)' }}>No timestamp triggers configured for this stream yet.</td></tr>
+          ) : events.map((ev) => {
+            const tgt = targets.find((t) => t.id === ev.panel_target_id);
+            return (
+              <tr key={ev.id}>
+                <td className="mono">{formatMs(ev.trigger_pts_ms)}</td>
+                <td className="mono">{ev.latency_offset_ms >= 0 ? `+${ev.latency_offset_ms}` : ev.latency_offset_ms}ms</td>
+                <td>{ev.label}</td>
+                <td>{tgt?.name ?? ev.panel_target_id}</td>
+                <td className="mono">{ev.credential_format === 'RAW_HEX' ? `HEX:${ev.raw_hex}` : `${ev.credential_format} FC:${ev.facility_code} CN:${ev.card_number}`}</td>
+                <td>Every {ev.loop_interval}x</td>
+                <td style={{ display: 'flex', gap: 6 }}>
+                  <button type="button" className="secondary" onClick={() => seekToMs(ev.trigger_pts_ms)} title="Seek"><Play size={12} /></button>
+                  <button type="button" className="ok" onClick={() => onFireEventNow(ev.id)} title="Fire Now"><Zap size={12} /></button>
+                  <button type="button" className="danger" onClick={() => onDeleteEvent(ev.id)} title="Delete"><Trash2 size={12} /></button>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

@@ -81,7 +81,7 @@ class AppContainer:
             "ports": asdict(self.ports),
             "bridge": asdict(self.bridge.telemetry()), "flasher": asdict(self.flasher.telemetry()),
             "watchdog": asdict(self.watchdog.status()),
-            "streams": [asdict(s) for s in self.stream_manager.get_all_snapshots()],
+            "streams": [asdict(s) for s in self.stream_manager.get_all_snapshots()], "transcoding": self.stream_manager.get_transcoding_status(),
         }
 
 

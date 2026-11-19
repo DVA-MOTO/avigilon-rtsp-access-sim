@@ -29,6 +29,7 @@ export interface StreamItem {
   enabled: boolean;
   rtsp_url: string;
   worker: WorkerSnapshot | null;
+  transcoding_pct?: number | null;
 }
 
 export interface PanelTarget {
