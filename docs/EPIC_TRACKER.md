@@ -1,4 +1,4 @@
-﻿# EPIC_TRACKER.md — Itemized Epics, Tasks & Acceptance Criteria
+# EPIC_TRACKER.md — Itemized Epics, Tasks & Acceptance Criteria
 
 **Project:** Avigilon RTSP & Access Control Simulator (Windows Portable + Installer)
 **Rule:** Zero AI Drift — All code changes must reference an active Task ID below.
@@ -23,10 +23,10 @@
 ---
 
 ## EPIC-6: UI Responsiveness, Upload/Transcode Progress & Continuous Video Looping
-- **E6-T1** | XHR file upload progress bar (`0-100%`), hard button disable locks (preventing duplicate submissions), and `409 Conflict` duplicate-slug validation | **IN PROGRESS**
-- **E6-T2** | Non-blocking background FFmpeg normalization with live transcode percentage & status telemetry over `/ws/telemetry` | **NOT STARTED**
-- **E6-T3** | Continuous seamless video looping in browser preview (`<video loop>`) and monotonic PTS continuity across GStreamer RTSP loop boundaries | **NOT STARTED**
+- **E6-T1** | XHR file upload progress bar (`0-100%`), hard button disable locks (preventing duplicate submissions), and `409 Conflict` duplicate-slug validation | **COMPLETED**
+- **E6-T2** | Non-blocking background FFmpeg normalization with live transcode percentage & status telemetry over `/ws/telemetry` | **COMPLETED**
+- **E6-T3** | Continuous seamless video looping in browser preview (`<video loop>`) and monotonic PTS continuity across GStreamer RTSP loop boundaries | **COMPLETED**
 
 ## EPIC-7: Native Windows System Tray & Service Control Manager (`AvigilonSimTray.exe`)
-- **E7-T1** | Build native Windows System Tray & Service Controller (`orchestrator/tray_app.py`) to Start, Stop, and Restart `AvigilonSimMediaMTX` & `AvigilonSimOrchestrator` services, view active ports, and launch the Web UI | **NOT STARTED**
-- **E7-T2** | Package `AvigilonSimTray.exe` into `build/package-release.ps1` and `build/installer.iss`, add automated tests, and synchronize developer & user documentation | **NOT STARTED**
+- **E7-T1** | Build native Windows System Tray & Service Controller (`orchestrator/tray_app.py`) to Start, Stop, and Restart `AvigilonSimMediaMTX` & `AvigilonSimOrchestrator` services, view active ports, and launch the Web UI | **COMPLETED**
+- **E7-T2** | Package `AvigilonSimTray.exe` into `build/package-release.ps1` and `build/installer.iss`, add automated tests, and synchronize developer & user documentation | **COMPLETED**

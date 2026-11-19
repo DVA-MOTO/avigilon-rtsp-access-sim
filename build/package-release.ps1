@@ -27,6 +27,14 @@ if (Test-Path $StageDir) { Remove-Item $StageDir -Recurse -Force }
     "$RepoRoot\orchestrator\__main__.py"
 
 Move-Item "$RepoRoot\dist\_pyi\AvigilonSimOrchestrator" $StageDir
+
+& "$RepoRoot\.venv\Scripts\pyinstaller.exe" `
+    --noconfirm --clean --onefile --windowed `
+    --name "AvigilonSimTray" `
+    --distpath "$StageDir" `
+    --workpath "$RepoRoot\build\pyi_tray_work" `
+    --specpath "$RepoRoot\build" `
+    "$RepoRoot\orchestrator\tray_app.py"
 Remove-Item "$RepoRoot\dist\_pyi" -Recurse -Force
 
 Write-Host "[3/5] Staging MediaMTX, WinSW, Pico UF2, GStreamer, FFmpeg & Web UI..." -ForegroundColor Cyan

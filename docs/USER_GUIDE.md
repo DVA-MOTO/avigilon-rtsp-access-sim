@@ -10,7 +10,7 @@ At startup, the simulator probes its required ports (`8080` Web UI, `8554` RTSP,
 
 ## 2. Adding & Starting an RTSP Camera Stream
 1. In the left **RTSP Video Streams** panel, click **Choose MP4 / MKV File** to upload a local surveillance clip into `media_library\`.
-2. Enter an **RTSP Slug** (letters, numbers, hyphens, underscores — e.g., `lobby-door`) and a **Camera Name** (e.g., `Main Lobby Door`).
+2. Enter an **RTSP Slug** (letters, numbers, hyphens, underscores â€” e.g., `lobby-door`) and a **Camera Name** (e.g., `Main Lobby Door`).
 3. Select the uploaded file from **Media File** and click **Add & Start RTSP Stream**.
 4. The backend automatically normalizes the clip into a cached constant-frame-rate H.264 MPEG-TS loop (`data\normalized_cache\`) with zero B-frames and a fixed 1.0-second GOP so Avigilon Unity and Alta Cloud Connectors never drop offline across loop boundaries.
 5. Click **Copy URL** on the stream card to copy its live `rtsp://` address.
@@ -55,3 +55,7 @@ Clicking **`Export JSON`** in the top status bar downloads `avigilon-simulator-s
 ### REST API Automation
 - **Export:** `curl http://127.0.0.1:8080/api/scenario/export -o scenario.json`
 - **Import:** `curl -X POST http://127.0.0.1:8080/api/scenario/import -H "Content-Type: application/json" --data-binary @scenario.json`
+## 6. Windows System Tray & Service Control Manager (`AvigilonSimTray.exe`)
+- Launch **Avigilon Simulator Service Tray** from the Start Menu (or run `AvigilonSimTray.exe` from the portable folder).
+- The system tray icon reflects live service health and provides right-click actions to **Start All Services**, **Restart All Services**, **Stop All Services**, **Open Simulator Web UI**, and **Open Logs Folder**.
+- Video uploads display a live `0–100%` transfer progress bar, and newly added streams display real-time `transcoding 0–100%` normalization progress while buttons lock automatically to prevent duplicate submissions.

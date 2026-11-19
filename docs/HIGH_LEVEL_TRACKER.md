@@ -1,4 +1,4 @@
-﻿# HIGH_LEVEL_TRACKER.md — Avigilon RTSP & Access Control Simulator (Windows Portable + Installer)
+# HIGH_LEVEL_TRACKER.md — Avigilon RTSP & Access Control Simulator (Windows Portable + Installer)
 
 **Document Version:** 1.1.0
 **Target Platform:** Windows 10/11 Pro (x64) & Windows Server 2019/2022/2025
@@ -18,5 +18,5 @@
 | **EPIC-5** | Portable Bundle Packager, Inno Setup Installer & Watchdog Verification | P0 (Critical) | COMPLETED |
 
 ### Phase 2B — Operator UX Polish & Native Service Controller (`EPIC-6` & `EPIC-7`)
-- **EPIC-6 (Upload/Transcode Progress & Continuous Looping):** IN PROGRESS
-- **EPIC-7 (Native Windows System Tray Service Controller):** NOT STARTED
+- **EPIC-6 (Upload/Transcode Progress & Continuous Looping):** COMPLETED
+- **EPIC-7 (Native Windows System Tray Service Controller):** COMPLETED

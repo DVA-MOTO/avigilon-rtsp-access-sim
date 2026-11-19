@@ -37,18 +37,18 @@ This guide enables an engineer with zero prior context to stand up a working loc
 ## 3. Repository Structure
 
     avigilon-rtsp-access-sim/
-    ├── bin/                  # mediamtx.exe, WinSW-x64.exe, avigilon_card_bridge_pico.uf2
-    ├── build/                # PyInstaller + Inno Setup packager (package-release.ps1, installer.iss)
-    ├── data/                 # Runtime SQLite WAL DB (simulator.db), normalized_cache/, active_ports.json
-    ├── deploy/windows/       # WinSW XML service manifests, mediamtx.yml, watchdog & firewall scripts
-    ├── docs/                 # Developer architecture, API/extension, user, hardware, and VMS guides
-    ├── firmware/card_bridge/ # PlatformIO RP2040 (Raspberry Pi Pico H) C++ Wiegand + OSDP firmware
-    ├── logs/                 # Rotating logs (orchestrator.log, service logs)
-    ├── media_library/        # Uploaded MP4/MKV source clips
-    ├── orchestrator/         # Python 3.12 asyncio backend (api, media, scheduler, serial_bridge, storage, supervisor)
-    ├── tests/                # Pytest unit, API integration, and chaos-recovery suites
-    ├── web-ui/               # React 19 + TypeScript + Vite SPA
-    └── Run-DevSimulator.ps1  # Local development launcher with port conflict resolution
+    â”œâ”€â”€ bin/                  # mediamtx.exe, WinSW-x64.exe, avigilon_card_bridge_pico.uf2
+    â”œâ”€â”€ build/                # PyInstaller + Inno Setup packager (package-release.ps1, installer.iss)
+    â”œâ”€â”€ data/                 # Runtime SQLite WAL DB (simulator.db), normalized_cache/, active_ports.json
+    â”œâ”€â”€ deploy/windows/       # WinSW XML service manifests, mediamtx.yml, watchdog & firewall scripts
+    â”œâ”€â”€ docs/                 # Developer architecture, API/extension, user, hardware, and VMS guides
+    â”œâ”€â”€ firmware/card_bridge/ # PlatformIO RP2040 (Raspberry Pi Pico H) C++ Wiegand + OSDP firmware
+    â”œâ”€â”€ logs/                 # Rotating logs (orchestrator.log, service logs)
+    â”œâ”€â”€ media_library/        # Uploaded MP4/MKV source clips
+    â”œâ”€â”€ orchestrator/         # Python 3.12 asyncio backend (api, media, scheduler, serial_bridge, storage, supervisor)
+    â”œâ”€â”€ tests/                # Pytest unit, API integration, and chaos-recovery suites
+    â”œâ”€â”€ web-ui/               # React 19 + TypeScript + Vite SPA
+    â””â”€â”€ Run-DevSimulator.ps1  # Local development launcher with port conflict resolution
 
 ## 4. Engineering Standards & Pre-Commit Checklist
 

@@ -47,3 +47,7 @@
 - **Runtime Logs:** Tail `logs\orchestrator.log` for FFmpeg stderr, port reassignments, and serial reconnects.
 - **GStreamer Verbosity:** Set `$env:GST_DEBUG = "3,rtspclientsink:5"` before running `.\Run-DevSimulator.ps1`.
 - **Resolved Ports:** Inspect `data\active_ports.json` or `GET http://127.0.0.1:8080/api/ports`.
+## 4. Transcode Telemetry & Native Service Control Contracts (`EPIC-6` & `EPIC-7`)
+- `WS /ws/telemetry` includes `"transcoding": {"<slug>": <0..100>}` while FFmpeg normalization runs in the background.
+- `GET /api/streams` and `POST /api/streams` return `"transcoding_pct"` (`1..100` or `null`) and reject duplicate slugs immediately with HTTP `409 Conflict`.
+- `orchestrator/tray_app.py` is compiled via PyInstaller (`--onefile --windowed`) into `AvigilonSimTray.exe` by `build/package-release.ps1` and registered in Start Menu + Common Startup by `build/installer.iss`.
