@@ -4,7 +4,6 @@ $ErrorActionPreference = "Stop"
 powercfg /change standby-timeout-ac 0 | Out-Null
 powercfg /change hibernate-timeout-ac 0 | Out-Null
 
-# Resolve conflict-free ports and render data\mediamtx.runtime.yml + data\active_ports.json before starting services
 $orchExe = Join-Path $InstallRoot "AvigilonSimOrchestrator.exe"
 $portsJson = & $orchExe --resolve-ports
 $ports = $portsJson | ConvertFrom-Json
@@ -25,14 +24,14 @@ foreach ($r in $rules) {
 
 $winsw = Join-Path $InstallRoot "bin\WinSW-x64.exe"
 foreach ($svc in @("AvigilonSimMediaMTX", "AvigilonSimOrchestrator")) {
-    $targetExe = Join-Path $InstallRoot "$svc.exe"
-    $targetXml = Join-Path $InstallRoot "$svc.xml"
-    Copy-Item $winsw $targetExe -Force
-    Copy-Item (Join-Path $InstallRoot "deploy\windows\$svc.xml") $targetXml -Force
-    & $targetExe stop 2>$null
-    & $targetExe uninstall 2>$null
-    & $targetExe install
-    & $targetExe start
+    $wrapperExe = Join-Path $InstallRoot "${svc}Service.exe"
+    $wrapperXml = Join-Path $InstallRoot "${svc}Service.xml"
+    Copy-Item $winsw $wrapperExe -Force
+    Copy-Item (Join-Path $InstallRoot "deploy\windows\$svc.xml") $wrapperXml -Force
+    & $wrapperExe stop 2>$null
+    & $wrapperExe uninstall 2>$null
+    & $wrapperExe install
+    & $wrapperExe start
 }
 
 $wdScript = Join-Path $InstallRoot "deploy\windows\watchdog-check.ps1"

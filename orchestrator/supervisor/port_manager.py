@@ -149,7 +149,7 @@ def resolve_simulator_ports(
 
 def render_runtime_mediamtx_config(template_path: Path, output_path: Path, ports: PortAllocation) -> Path:
     """Render a runtime mediamtx.yml bound to the verified conflict-free ports."""
-    raw = template_path.read_text(encoding="utf-8")
+    raw = template_path.read_text(encoding="utf-8-sig").lstrip("\ufeff")
     replacements = {
         r"^apiAddress:.*$": f"apiAddress: 127.0.0.1:{ports.mediamtx_api_port}",
         r"^rtspAddress:.*$": f"rtspAddress: :{ports.rtsp_port}",

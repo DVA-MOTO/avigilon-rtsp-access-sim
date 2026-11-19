@@ -54,6 +54,8 @@ var
 begin
   Exec('sc.exe', 'stop AvigilonSimOrchestrator', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('sc.exe', 'stop AvigilonSimMediaMTX', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /T /IM AvigilonSimOrchestratorService.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /T /IM AvigilonSimMediaMTXService.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/F /T /IM AvigilonSimTray.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/F /T /IM AvigilonSimOrchestrator.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/F /T /IM gst-launch-1.0.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
