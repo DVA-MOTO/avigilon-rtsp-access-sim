@@ -1,8 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import asyncio
 import contextlib
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 import httpx
@@ -20,13 +21,15 @@ class WatchdogStatus:
     mediamtx_reachable: bool
     active_paths: int
     stall_recoveries: int
+    mediamtx_recoveries: int
     last_check_error: str | None
 
 
 class HealthWatchdog:
     """
-    Polls MediaMTX /v3/paths/list every 2s to detect frozen video frames or stalled
-    publishers, restarting isolated workers without disrupting healthy streams.
+    Polls MediaMTX /v3/paths/list every 2s to:
+    1. Detect MediaMTX broker outages and trigger automatic service/process respawn.
+    2. Detect frozen video frames or stalled publishers and restart isolated workers.
     """
 
     def __init__(
@@ -36,16 +39,20 @@ class HealthWatchdog:
         mediamtx_api_url: str = "http://127.0.0.1:9997",
         poll_interval_sec: float = 2.0,
         stall_threshold_polls: int = 3,
+        on_mediamtx_down: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self._stream_manager = stream_manager
         self._bridge = bridge
         self._api_url = mediamtx_api_url.rstrip("/")
         self._poll_interval_sec = poll_interval_sec
         self._stall_threshold_polls = stall_threshold_polls
+        self._on_mediamtx_down = on_mediamtx_down
 
         self._last_bytes: dict[str, int] = {}
         self._stall_counts: dict[str, int] = {}
         self._stall_recoveries: int = 0
+        self._mediamtx_recoveries: int = 0
+        self._mtx_fail_streak: int = 0
         self._mediamtx_reachable: bool = False
         self._active_paths: int = 0
         self._last_error: str | None = None
@@ -58,6 +65,7 @@ class HealthWatchdog:
             mediamtx_reachable=self._mediamtx_reachable,
             active_paths=self._active_paths,
             stall_recoveries=self._stall_recoveries,
+            mediamtx_recoveries=self._mediamtx_recoveries,
             last_check_error=self._last_error,
         )
 
@@ -86,8 +94,15 @@ class HealthWatchdog:
                     break
                 except Exception as exc:
                     self._mediamtx_reachable = False
-                    self._last_error = str(exc)
-                    logger.warning("HealthWatchdog MediaMTX probe failed: %s", exc)
+                    self._last_error = str(exc) or "MediaMTX API unreachable"
+                    self._mtx_fail_streak += 1
+                    logger.warning("HealthWatchdog MediaMTX probe failed (%d): %s", self._mtx_fail_streak, self._last_error)
+                    if self._mtx_fail_streak >= 3 and self._on_mediamtx_down is not None:
+                        self._mtx_fail_streak = 0
+                        self._mediamtx_recoveries += 1
+                        logger.warning("HealthWatchdog triggering automatic MediaMTX recovery...")
+                        with contextlib.suppress(Exception):
+                            await self._on_mediamtx_down()
 
                 with contextlib.suppress(TimeoutError):
                     await asyncio.wait_for(self._stop_event.wait(), timeout=self._poll_interval_sec)
@@ -99,6 +114,7 @@ class HealthWatchdog:
         items = data.get("items") or []
 
         self._mediamtx_reachable = True
+        self._mtx_fail_streak = 0
         self._active_paths = len(items)
         self._last_error = None
 
@@ -118,9 +134,7 @@ class HealthWatchdog:
             curr_bytes = path_bytes.get(slug)
             prev_bytes = self._last_bytes.get(slug)
 
-            if curr_bytes is None:
-                self._stall_counts[slug] = self._stall_counts.get(slug, 0) + 1
-            elif prev_bytes is not None and curr_bytes <= prev_bytes:
+            if curr_bytes is None or (prev_bytes is not None and curr_bytes <= prev_bytes):
                 self._stall_counts[slug] = self._stall_counts.get(slug, 0) + 1
             else:
                 self._stall_counts[slug] = 0
@@ -130,7 +144,4 @@ class HealthWatchdog:
                 self._stall_counts[slug] = 0
                 self._last_bytes.pop(slug, None)
                 self._stall_recoveries += 1
-                await self._stream_manager.restart_stream(
-                    slug,
-                    reason="Watchdog detected frozen frames / stalled RTSP byte throughput",
-                )
+                await self._stream_manager.restart_stream(slug, reason="Watchdog detected frozen frames / stalled RTSP throughput")

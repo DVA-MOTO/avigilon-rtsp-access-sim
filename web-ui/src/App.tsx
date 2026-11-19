@@ -3,11 +3,23 @@ import type { FormEvent } from 'react';
 import { Copy, Plus, RefreshCw, Trash2, Upload, Video } from 'lucide-react';
 import { BridgeStatusBar } from './components/BridgeStatusBar';
 import { HelpGuideModal } from './components/HelpGuideModal';
+import { SystemSettingsModal } from './components/SystemSettingsModal';
 import { TimelineEditor } from './components/TimelineEditor';
 import type {
   AuditRecord, BridgeTelemetry, PicoFlashTelemetry, CredentialFormat,
   PanelTarget, ScheduledEvent, StreamItem, WatchdogStatus, WorkerSnapshot,
 } from './types';
+
+function formatWorkerBadge(state: WorkerSnapshot['state'] | undefined, transcodingPct: number | null | undefined): { label: string; cls: string } {
+  if (transcodingPct != null) return { label: `PREPARING ${transcodingPct}%`, cls: 'warn' };
+  switch (state) {
+    case 'running': return { label: 'LIVE', cls: 'ok' };
+    case 'starting': return { label: 'STARTING', cls: 'warn' };
+    case 'backoff': return { label: 'RETRYING', cls: 'warn' };
+    case 'failed': return { label: 'ERROR', cls: 'err' };
+    default: return { label: 'STOPPED', cls: 'warn' };
+  }
+}
 
 export function App() {
   const [streams, setStreams] = useState<StreamItem[]>([]);
@@ -25,12 +37,12 @@ export function App() {
   const [transcodingMap, setTranscodingMap] = useState<Record<string, number>>({});
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [activePorts, setActivePorts] = useState<{ http_port: number; rtsp_port: number }>({ http_port: 8080, rtsp_port: 8554 });
 
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [uploadingName, setUploadingName] = useState<string>('');
   const [creatingStream, setCreatingStream] = useState<boolean>(false);
-
   const [newSlug, setNewSlug] = useState('cam1');
   const [newName, setNewName] = useState('Main Lobby Door');
   const [newVideo, setNewVideo] = useState('');
@@ -44,20 +56,13 @@ export function App() {
       const [sData, tData, eData, aData, mData] = await Promise.all([
         sRes.json(), tRes.json(), eRes.json(), aRes.json(), mRes.json(),
       ]);
-      setStreams(sData);
-      setTargets(tData);
-      setEvents(eData);
-      setAudit(aData);
+      setStreams(sData); setTargets(tData); setEvents(eData); setAudit(aData);
       const files = (mData as Array<{ filename: string }>).map((f) => f.filename);
       setMediaFiles(files);
       if (files.length > 0) setNewVideo((prev) => prev || files[0]);
-      if (sData.length > 0) {
-        setSelectedStreamId((prev) => (sData.some((s: StreamItem) => s.id === prev) ? prev : sData[0].id));
-      }
+      if (sData.length > 0) setSelectedStreamId((prev) => (sData.some((s: StreamItem) => s.id === prev) ? prev : sData[0].id));
       setErrorBanner(null);
-    } catch (err) {
-      setErrorBanner(String(err));
-    }
+    } catch (err) { setErrorBanner(String(err)); }
   }, []);
 
   useEffect(() => { void refreshAll(); }, [refreshAll]);
@@ -87,14 +92,10 @@ export function App() {
 
   const handleUploadVideo = (file: File) => {
     if (uploadPct !== null) return;
-    setUploadingName(file.name);
-    setUploadPct(1);
-    setErrorBanner(null);
+    setUploadingName(file.name); setUploadPct(1); setErrorBanner(null);
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/media-files/upload');
-    xhr.upload.onprogress = (ev) => {
-      if (ev.lengthComputable) setUploadPct(Math.max(1, Math.round((ev.loaded / ev.total) * 100)));
-    };
+    xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) setUploadPct(Math.max(1, Math.round((ev.loaded / ev.total) * 100))); };
     xhr.onload = async () => {
       setUploadPct(null);
       if (xhr.status >= 200 && xhr.status < 300) {
@@ -102,25 +103,19 @@ export function App() {
         setNewVideo(uploaded.filename);
         setInfoBanner(`Uploaded ${uploaded.filename} to Media Library.`);
         await refreshAll();
-      } else {
-        setErrorBanner(xhr.responseText || 'Upload failed');
-      }
+      } else setErrorBanner(xhr.responseText || 'Upload failed');
     };
     xhr.onerror = () => { setUploadPct(null); setErrorBanner('Network error while uploading video.'); };
-    const form = new FormData();
-    form.append('file', file);
-    xhr.send(form);
+    const form = new FormData(); form.append('file', file); xhr.send(form);
   };
 
   const handleCreateStream = async (e: FormEvent) => {
     e.preventDefault();
     if (!newVideo || creatingStream) return;
-    setCreatingStream(true);
-    setErrorBanner(null);
+    setCreatingStream(true); setErrorBanner(null);
     try {
       const res = await fetch('/api/streams', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: newSlug.trim(), name: newName.trim(), video_path: newVideo, enabled: true }),
       });
       if (!res.ok) {
@@ -131,11 +126,9 @@ export function App() {
       const created = await res.json();
       setSelectedStreamId(created.id);
       setNewSlug(`cam${streams.length + 2}`);
-      setInfoBanner(`Stream '${created.name}' queued — normalizing video for seamless RTSP looping...`);
+      setInfoBanner(`Stream '${created.name}' queued — preparing seamless RTSP loop...`);
       await refreshAll();
-    } finally {
-      setCreatingStream(false);
-    }
+    } finally { setCreatingStream(false); }
   };
 
   const activeStream = streams.find((s) => s.id === selectedStreamId) ?? null;
@@ -143,6 +136,7 @@ export function App() {
   return (
     <div className="container">
       <HelpGuideModal open={helpOpen} onClose={() => setHelpOpen(false)} httpPort={activePorts.http_port} rtspPort={activePorts.rtsp_port} />
+      <SystemSettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} onNotify={(m) => setInfoBanner(m)} />
       <BridgeStatusBar
         bridge={bridge} flasher={flasher} flashing={flashing} watchdog={watchdog}
         onProgramPico={async () => {
@@ -157,14 +151,12 @@ export function App() {
         onToggleAutoFlash={async (enabled) => {
           await fetch('/api/bridge/auto-flash', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }) });
         }}
-        onToggleDryRun={async (enabled) => {
-          await fetch('/api/bridge/dry-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }) });
-        }}
         onExportScenario={async () => {
           const res = await fetch('/api/scenario/export');
           const blob = new Blob([await res.text()], { type: 'application/json' });
           const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'avigilon-simulator-scenario.json'; a.click();
         }}
+        onOpenSettings={() => setSettingsOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
         onImportScenario={async (file) => {
           await fetch('/api/scenario/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: await file.text() });
@@ -178,7 +170,6 @@ export function App() {
       <div className="grid-main">
         <aside className="card">
           <h2><span>RTSP Video Streams</span><Video size={15} /></h2>
-
           <label style={{ cursor: uploadPct !== null ? 'wait' : 'pointer' }}>
             Upload Local Video to Media Library
             <span className="pill" style={{ justifyContent: 'center', padding: '8px', opacity: uploadPct !== null ? 0.7 : 1 }}>
@@ -189,10 +180,8 @@ export function App() {
                 <div style={{ width: `${uploadPct}%`, height: '100%', background: '#3b82f6', transition: 'width 0.15s' }} />
               </div>
             )}
-            <input
-              type="file" accept="video/*" disabled={uploadPct !== null} style={{ display: 'none' }}
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadVideo(f); e.target.value = ''; }}
-            />
+            <input type="file" accept="video/*" disabled={uploadPct !== null} style={{ display: 'none' }}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadVideo(f); e.target.value = ''; }} />
           </label>
 
           <form onSubmit={handleCreateStream} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -216,13 +205,17 @@ export function App() {
             {streams.map((s) => {
               const w = liveWorkers[s.slug] ?? s.worker;
               const tPct = transcodingMap[s.slug] ?? s.transcoding_pct;
+              const badge = formatWorkerBadge(w?.state, tPct);
+              const reason = !watchdog?.mediamtx_reachable
+                ? 'MediaMTX broker offline — auto-recovery in progress'
+                : (w?.state === 'backoff' || w?.state === 'failed')
+                  ? (w.last_error ?? 'Stream connection interrupted — retrying')
+                  : null;
               return (
                 <div key={s.id} className={`stream-item ${s.id === activeStream?.id ? 'active' : ''}`} onClick={() => setSelectedStreamId(s.id)}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong>{s.name}</strong>
-                    <span className={`pill ${tPct != null ? 'warn' : w?.state === 'running' ? 'ok' : 'warn'}`}>
-                      {tPct != null ? `transcoding ${tPct}%` : (w?.state ?? 'stopped')}
-                    </span>
+                    <span className={`pill ${badge.cls}`}>{badge.label}</span>
                   </div>
                   {tPct != null && (
                     <div style={{ width: '100%', height: 5, background: '#1e293b', borderRadius: 4, overflow: 'hidden' }}>
@@ -230,14 +223,15 @@ export function App() {
                     </div>
                   )}
                   <div className="mono" style={{ color: 'var(--muted)', wordBreak: 'break-all' }}>{s.rtsp_url}</div>
+                  {reason && <div style={{ fontSize: 11, color: '#fbbf24' }}>{reason}</div>}
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" className="secondary" onClick={(e) => { e.stopPropagation(); void navigator.clipboard.writeText(s.rtsp_url); }}>
+                    <button type="button" className="secondary" title="Copy RTSP URL for Avigilon Unity/Alta" onClick={(e) => { e.stopPropagation(); void navigator.clipboard.writeText(s.rtsp_url); setInfoBanner(`Copied ${s.rtsp_url}`); }}>
                       <Copy size={12} /> Copy URL
                     </button>
-                    <button type="button" className="secondary" onClick={(e) => { e.stopPropagation(); void fetch(`/api/streams/${s.id}/restart`, { method: 'POST' }); }}>
+                    <button type="button" className="secondary" title="Restart RTSP Stream" onClick={(e) => { e.stopPropagation(); void fetch(`/api/streams/${s.id}/restart`, { method: 'POST' }); }}>
                       <RefreshCw size={12} />
                     </button>
-                    <button type="button" className="danger" onClick={(e) => { e.stopPropagation(); void fetch(`/api/streams/${s.id}`, { method: 'DELETE' }).then(() => refreshAll()); }}>
+                    <button type="button" className="danger" title="Delete Stream" onClick={(e) => { e.stopPropagation(); void fetch(`/api/streams/${s.id}`, { method: 'DELETE' }).then(() => refreshAll()); }}>
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -277,7 +271,7 @@ export function App() {
                     <td className="mono">{row.fired_at}</td><td className="mono">{row.stream_slug}</td>
                     <td>{row.panel_target_name}</td><td className="mono">{row.protocol}</td>
                     <td className="mono">{row.credential_summary}</td>
-                    <td><span className={`pill ${row.status === 'SENT' ? 'ok' : row.status === 'DRY_RUN' ? 'warn' : 'err'}`}>{row.status}</span></td>
+                    <td><span className={`pill ${row.status === 'SENT' ? 'ok' : 'err'}`}>{row.status}</span></td>
                   </tr>
                 ))}
               </tbody>

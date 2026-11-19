@@ -83,7 +83,7 @@ export function TimelineEditor({
   return (
     <div className="card">
       <h2>
-        <span>Timeline Scrubber &amp; Event Programmer — {stream.name}</span>
+        <span>Timeline Scrubber &amp; Event Programmer Ã¢â‚¬â€ {stream.name}</span>
         <span className="mono" style={{ color: '#34d399' }}>
           LIVE RTSP PTS: {formatMs(livePtsMs)} (Loop #{liveWorker?.loop_count ?? 0})
         </span>
@@ -154,7 +154,7 @@ export function TimelineEditor({
           <label>Event Label<input value={label} onChange={(e) => setLabel(e.target.value)} required /></label>
           <label>
             Target Access Panel / Reader
-            <select value={effectiveTargetId} onChange={(e) => setTargetId(e.target.value)}>
+            <select style={{ minWidth: 235 }} value={effectiveTargetId} onChange={(e) => setTargetId(e.target.value)}>
               {targets.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </label>
@@ -208,9 +208,9 @@ export function TimelineEditor({
                 <td className="mono">{ev.credential_format === 'RAW_HEX' ? `HEX:${ev.raw_hex}` : `${ev.credential_format} FC:${ev.facility_code} CN:${ev.card_number}`}</td>
                 <td>Every {ev.loop_interval}x</td>
                 <td style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" className="secondary" onClick={() => seekToMs(ev.trigger_pts_ms)} title="Seek"><Play size={12} /></button>
-                  <button type="button" className="ok" onClick={() => onFireEventNow(ev.id)} title="Fire Now"><Zap size={12} /></button>
-                  <button type="button" className="danger" onClick={() => onDeleteEvent(ev.id)} title="Delete"><Trash2 size={12} /></button>
+                  <button type="button" className="secondary" onClick={() => seekToMs(ev.trigger_pts_ms)} title="Seek Video to Trigger PTS"><Play size={12} /></button>
+                  <button type="button" className="ok" onClick={() => onFireEventNow(ev.id)} title="Fire Simulated Card Read Now"><Zap size={12} /></button>
+                  <button type="button" className="danger" onClick={() => onDeleteEvent(ev.id)} title="Delete Trigger"><Trash2 size={12} /></button>
                 </td>
               </tr>
             );
