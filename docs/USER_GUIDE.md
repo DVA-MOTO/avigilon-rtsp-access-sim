@@ -28,8 +28,30 @@ At startup, the simulator probes its required ports (`8080` Web UI, `8554` RTSP,
    - **Every N Loops**: Set to `1` to fire on every video loop, or `N` to fire every Nth loop.
 5. Click **Add Trigger**. Gold pins appear on the timeline bar; the green bar tracks live RTSP playback PTS in real time.
 
-## 4. Hardware Bridge Programming, Bench Testing & Scenario Portability
+## 4. Hardware Bridge Programming & Bench Testing
 - **`Program Pico` & `Auto-Flash: ON`**: Plugging in a brand-new Raspberry Pi Pico H (or holding `BOOTSEL` while plugging in USB) automatically flashes `bin\avigilon_card_bridge_pico.uf2` when `Auto-Flash: ON` is enabled; click **`Program Pico`** anytime to push a firmware update over USB without pressing physical buttons.
 - **Fire Card Now (Bench Test)**: Immediately transmits the configured credential to the selected panel without waiting for the video timeline.
 - **Enable Dry-Run**: Logs simulated badge reads in the **Live Simulated Card Read Audit Log** (`DRY_RUN` status) when testing without a Raspberry Pi Pico connected.
-- **Export / Import JSON**: Save or restore complete multi-camera + access event test scenarios across workstations.
+
+## 5. Scenario Portability: Export JSON & Import JSON
+
+### What is Included in an Exported JSON Scenario?
+Clicking **`Export JSON`** in the top status bar downloads `avigilon-simulator-scenario.json`, a portable snapshot containing:
+- **`streams`**: Every configured RTSP camera stream (`id`, `slug`, `name`, `video_path` filename, `duration_ms`, `target_fps`, `gop_seconds`, `enabled`).
+- **`panel_targets`**: All configured access control reader endpoints (`MERCURY_MP1501` / `AVIGILON_OP_CR_SDC`, `WIEGAND` / `OSDP`, hardware channel, OSDP address, and microsecond pulse timings).
+- **`events`**: All PTS-synchronized card read triggers (`trigger_pts_ms`, `latency_offset_ms`, `credential_format`, `facility_code`, `card_number`, `raw_hex`, `loop_interval`, `enabled`).
+
+> **Note on Video Files:** The JSON file stores the relative video filename (`video_path`, e.g. `lobby_badge_swipe.mp4`), not the raw multi-megabyte `.mp4`/`.mkv` video binary. When sharing a scenario with another engineer or workstation, bundle `avigilon-simulator-scenario.json` together with the referenced `.mp4`/`.mkv` video files.
+
+### Exporting a Scenario
+1. Configure your RTSP streams, access panel targets, and timeline card read triggers in the Web UI.
+2. Click **`Export JSON`** in the top status bar and save `avigilon-simulator-scenario.json`.
+
+### Importing a Scenario
+1. Upload the referenced `.mp4`/`.mkv` video files into the target simulator using **Choose MP4 / MKV File** (or copy them directly into the target machine's `media_library\` folder).
+2. Click **`Import JSON`** in the top status bar and select your `.json` scenario file.
+3. The simulator atomically upserts all `panel_targets`, `streams`, and `events` into SQLite (`data\simulator.db`), hot-reloads the PTS event scheduler without dropping active RTSP sessions, and automatically starts any enabled stream whose video file exists in `media_library\`.
+
+### REST API Automation
+- **Export:** `curl http://127.0.0.1:8080/api/scenario/export -o scenario.json`
+- **Import:** `curl -X POST http://127.0.0.1:8080/api/scenario/import -H "Content-Type: application/json" --data-binary @scenario.json`

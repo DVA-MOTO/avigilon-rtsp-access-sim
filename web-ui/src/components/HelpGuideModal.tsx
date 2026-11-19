@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080 }: Props) {
-  const [tab, setTab] = useState<'quickstart' | 'hardware' | 'vms' | 'status'>('quickstart');
+  const [tab, setTab] = useState<'quickstart' | 'status' | 'hardware' | 'vms' | 'scenarios'>('quickstart');
   if (!open) return null;
 
   return (
@@ -22,7 +22,7 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
     >
       <div
         className="card"
-        style={{ maxWidth: 860, width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: 20 }}
+        style={{ maxWidth: 880, width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: 20 }}
         onClick={(e) => e.stopPropagation()}
       >
         <h2>
@@ -37,6 +37,7 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
           <button type="button" className={tab === 'status' ? '' : 'secondary'} onClick={() => setTab('status')}>2. Status Indicators &amp; Ports</button>
           <button type="button" className={tab === 'hardware' ? '' : 'secondary'} onClick={() => setTab('hardware')}>3. Pico Hardware &amp; Wiring</button>
           <button type="button" className={tab === 'vms' ? '' : 'secondary'} onClick={() => setTab('vms')}>4. Avigilon Unity &amp; Alta VMS</button>
+          <button type="button" className={tab === 'scenarios' ? '' : 'secondary'} onClick={() => setTab('scenarios')}>5. Export / Import JSON</button>
         </div>
 
         {tab === 'quickstart' && (
@@ -60,9 +61,9 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
           <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
             <h3>Top Status Bar Explained</h3>
             <ul>
-              <li><strong>MediaMTX: ONLINE / OFFLINE</strong> â€” Indicates whether the local RTSP/WebRTC broker (<code>bin\mediamtx.exe</code>) is active. The orchestrator automatically launches and supervises MediaMTX on startup.</li>
-              <li><strong>Bridge: CONNECTED / DISCONNECTED</strong> â€” Indicates whether the Raspberry Pi Pico H (RP2040) USB card bridge is plugged in.</li>
-              <li><strong>DRY-RUN MODE</strong> â€” Click <strong>Enable Dry-Run</strong> in the top bar to test scheduled and manual badge reads in software and view them in the Audit Log without physical Pico hardware connected.</li>
+              <li><strong>MediaMTX: ONLINE / OFFLINE</strong> — Indicates whether the local RTSP/WebRTC broker (<code>bin\mediamtx.exe</code>) is active. The orchestrator automatically launches and supervises MediaMTX on startup.</li>
+              <li><strong>Bridge: CONNECTED / DISCONNECTED</strong> — Indicates whether the Raspberry Pi Pico H (RP2040) USB card bridge is plugged in.</li>
+              <li><strong>DRY-RUN MODE</strong> — Click <strong>Enable Dry-Run</strong> in the top bar to test scheduled and manual badge reads in software and view them in the Audit Log without physical Pico hardware connected.</li>
             </ul>
             <h3>Active Dynamic Ports</h3>
             <p className="mono">Web UI / API: TCP {httpPort} | RTSP Server: TCP {rtspPort}</p>
@@ -79,10 +80,10 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
             </ol>
             <h3>GPIO &amp; Panel Terminal Pinout</h3>
             <ul>
-              <li><strong>Channel 1 (GP2 D0 / GP3 D1)</strong> â†’ Mercury MP1501 Reader Port 1 (<code>TB2-3 DAT0</code>, <code>TB2-4 DAT1</code>, <code>TB2-2 GND</code>)</li>
-              <li><strong>Channel 2 (GP4 D0 / GP5 D1)</strong> â†’ Mercury MP1501 Reader Port 2 (<code>TB3-3 DAT0</code>, <code>TB3-4 DAT1</code>, <code>TB3-2 GND</code>)</li>
-              <li><strong>Channel 3 (GP6 D0 / GP7 D1)</strong> â†’ Avigilon OP-CR-SDC Reader (<code>D0</code>, <code>D1</code>, <code>GND</code>)</li>
-              <li><strong>OSDP RS-485 (GP12 TX, GP13 RX, GP14 DE)</strong> â†’ Panel RS-485 <code>A / B / GND</code> (9600 bps)</li>
+              <li><strong>Channel 1 (GP2 D0 / GP3 D1)</strong> → Mercury MP1501 Reader Port 1 (<code>TB2-3 DAT0</code>, <code>TB2-4 DAT1</code>, <code>TB2-2 GND</code>)</li>
+              <li><strong>Channel 2 (GP4 D0 / GP5 D1)</strong> → Mercury MP1501 Reader Port 2 (<code>TB3-3 DAT0</code>, <code>TB3-4 DAT1</code>, <code>TB3-2 GND</code>)</li>
+              <li><strong>Channel 3 (GP6 D0 / GP7 D1)</strong> → Avigilon OP-CR-SDC Reader (<code>D0</code>, <code>D1</code>, <code>GND</code>)</li>
+              <li><strong>OSDP RS-485 (GP12 TX, GP13 RX, GP14 DE)</strong> → Panel RS-485 <code>A / B / GND</code> (9600 bps)</li>
             </ul>
           </div>
         )}
@@ -91,7 +92,7 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
           <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
             <h3>Avigilon Unity Video</h3>
             <ol>
-              <li>Open <strong>Site Setup â†’ Connect/Disconnect Devices â†’ Find Device</strong>.</li>
+              <li>Open <strong>Site Setup → Connect/Disconnect Devices → Find Device</strong>.</li>
               <li>Select <strong>Generic RTSP</strong> (or <strong>ONVIF</strong> if UDP 3702 is free), paste the LAN <code>rtsp://</code> URL from the stream card, choose <strong>TCP</strong> transport, and connect.</li>
               <li>Link the camera to your MP1501 or OP-CR-SDC door in Unity Access / ACM to bookmark badge events on the timeline.</li>
             </ol>
@@ -99,6 +100,23 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
             <ol>
               <li>In the <strong>Alta Cloud Connector</strong> console, add a <strong>Manual / Generic RTSP</strong> camera using the host LAN RTSP URL (<code>H.264 / TCP</code>).</li>
               <li>Associate the camera with your OP-CR-SDC entry in Alta Access Control.</li>
+            </ol>
+          </div>
+        )}
+
+        {tab === 'scenarios' && (
+          <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
+            <h3>Export JSON (Save Portable Scenario)</h3>
+            <ol>
+              <li>Click <strong>Export JSON</strong> in the top bar to download <code>avigilon-simulator-scenario.json</code>.</li>
+              <li>The file captures all configured <strong>streams</strong> (slugs, names, FPS/GOP settings, and <code>video_path</code> filenames), <strong>panel_targets</strong> (MP1501 / OP-CR-SDC reader ports and Wiegand/OSDP settings), and <strong>events</strong> (exact PTS timestamps, latency offsets, facility codes, and card numbers).</li>
+              <li><strong>Important:</strong> Raw <code>.mp4</code>/<code>.mkv</code> video binaries are not embedded inside the JSON—keep your video clips alongside the exported JSON when sharing across machines.</li>
+            </ol>
+            <h3>Import JSON (Restore or Share Scenario)</h3>
+            <ol>
+              <li>Ensure the referenced <code>.mp4</code>/<code>.mkv</code> video files are uploaded via <strong>Choose MP4 / MKV File</strong> (or placed in <code>media_library\</code>).</li>
+              <li>Click <strong>Import JSON</strong> in the top bar and choose your <code>.json</code> scenario file.</li>
+              <li>All streams, reader targets, and timeline triggers upsert atomically into SQLite, hot-reload the scheduler, and start any enabled streams automatically.</li>
             </ol>
           </div>
         )}

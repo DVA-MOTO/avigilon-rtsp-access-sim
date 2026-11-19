@@ -6,14 +6,15 @@ A deterministic, self-healing multi-stream RTSP video server synchronized with p
 1. **MediaMTX RTSP/WebRTC Broker (`bin\mediamtx.exe`)**: Serves constant-frame-rate H.264 RTSP streams to Avigilon Unity Video and Alta Cloud Connectors across seamless video loops.
 2. **Python Orchestrator & PTS Event Scheduler (`AvigilonSimOrchestrator.exe`)**: Normalizes uploaded videos to VMS-compliant H.264 MPEG-TS, supervises isolated GStreamer loop workers, tracks monotonic PTS clocks, and exposes the Web UI and REST/WebSocket API.
 3. **RP2040 Hardware Card Bridge (`bin\avigilon_card_bridge_pico.uf2`)**: Raspberry Pi Pico H microcontroller driving optocoupler-isolated 5V Wiegand (`D0/D1`) outputs and RS-485 OSDP v2.2 frames to physical access control panels.
-4. **Operator Web UI**: Browser dashboard for video scrubbing, millisecond trigger programming, live telemetry, and scenario import/export.
+4. **Operator Web UI**: Browser dashboard for video scrubbing, millisecond trigger programming, live telemetry, and JSON scenario import/export.
 
-## Top Status Bar Indicators
+## Top Status Bar Controls & Indicators
 - **`MediaMTX: ONLINE / OFFLINE`**: Shows whether the local RTSP/WebRTC broker is running and reachable. The orchestrator automatically launches and supervises MediaMTX on startup.
 - **`Bridge: CONNECTED / DISCONNECTED / DRY-RUN MODE`**: Shows USB serial connection state to the Raspberry Pi Pico H card bridge. Click **Enable Dry-Run** to test and log scheduled or manual badge reads without physical hardware connected.
 - **`Program Pico` & `Auto-Flash: ON/OFF`**: Automatically detects a brand-new or `BOOTSEL` Raspberry Pi Pico H when plugged into USB and pushes `bin\avigilon_card_bridge_pico.uf2`, or reboots an active Pico into `BOOTSEL` mode over USB for one-click firmware updates.
+- **`Export JSON` & `Import JSON`**: Exports all configured camera streams, access panel targets, and PTS-scheduled card read triggers to `avigilon-simulator-scenario.json` (and restores them on any simulator instance).
 
 ## Documentation Index
-- **[Operator User Guide](docs/USER_GUIDE.md)**: Step-by-step guide to uploading videos, scrubbing timelines, programming card reads, and calibrating VMS latency offsets.
+- **[Operator User Guide](docs/USER_GUIDE.md)**: Step-by-step guide to uploading videos, scrubbing timelines, programming card reads, calibrating VMS latency offsets, and exporting/importing JSON scenarios.
 - **[Hardware Bridge & Panel Wiring Guide](docs/HARDWARE_SETUP.md)**: Automated and one-click RP2040 firmware flashing plus Wiegand/OSDP wiring for **Mercury MP1501** and **Avigilon OP-CR-SDC** panels.
 - **[Avigilon Unity & Alta VMS Integration Guide](docs/VMS_INTEGRATION.md)**: Registering simulated cameras (ONVIF & manual RTSP), linking doors in Unity/ACM, and configuring NTP time synchronization.
