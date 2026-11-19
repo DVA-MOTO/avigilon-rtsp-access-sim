@@ -20,3 +20,7 @@
 ### Phase 2B — Operator UX Polish & Native Service Controller (`EPIC-6` & `EPIC-7`)
 - **EPIC-6 (Upload/Transcode Progress & Continuous Looping):** COMPLETED
 - **EPIC-7 (Native Windows System Tray Service Controller):** COMPLETED
+
+### Phase 2C — System Diagnostics Console & UX Audit Hardening (`EPIC-8` & `EPIC-9`)
+- **EPIC-8 (System Settings Modal, Live Logs & Performance Monitor):** IN PROGRESS
+- **EPIC-9 (UI/UX Cleanup & MediaMTX Auto-Recovery Hardening):** NOT STARTED

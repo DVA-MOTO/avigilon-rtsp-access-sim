@@ -30,3 +30,13 @@
 ## EPIC-7: Native Windows System Tray & Service Control Manager (`AvigilonSimTray.exe`)
 - **E7-T1** | Build native Windows System Tray & Service Controller (`orchestrator/tray_app.py`) to Start, Stop, and Restart `AvigilonSimMediaMTX` & `AvigilonSimOrchestrator` services, view active ports, and launch the Web UI | **COMPLETED**
 - **E7-T2** | Package `AvigilonSimTray.exe` into `build/package-release.ps1` and `build/installer.iss`, add automated tests, and synchronize developer & user documentation | **COMPLETED**
+
+---
+
+## EPIC-8: System Settings Modal, Live Log Console & Host Performance Telemetry
+- **E8-T1** | Backend diagnostics & settings API (`GET /api/system/metrics`, `GET /api/system/logs`, `GET /api/system/diagnostic-bundle`, `GET/POST /api/system/settings`, `POST /api/system/cache/purge`, `POST /api/system/services/{action}`) | **IN PROGRESS**
+- **E8-T2** | Frontend `SystemSettingsModal.tsx` with 4 tabs (Live Console Logs, Performance Monitor, Ports & Network, Services & Maintenance) wired to top bar **System Settings** button | **NOT STARTED**
+
+## EPIC-9: UI/UX Audit Cleanup & MediaMTX Watchdog Auto-Recovery Hardening
+- **E9-T1** | Harden `HealthWatchdog` & `MediaMTXSupervisor` so consecutive MediaMTX probe failures automatically respawn `mediamtx.exe` / restart `AvigilonSimMediaMTX` | **NOT STARTED**
+- **E9-T2** | Remove `Dry-Run` toggle from UI, replace `backoff` with `RETRYING` + inline failure reason, fix dropdown clipping & action tooltips, update tests, and sync developer/user docs | **NOT STARTED**
