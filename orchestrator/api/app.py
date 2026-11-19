@@ -25,14 +25,16 @@ from orchestrator.serial_bridge.bridge_driver import HardwareBridgeDriver
 from orchestrator.storage.database import DatabaseManager
 from orchestrator.storage.repositories import SimulatorRepository
 from orchestrator.supervisor.health_watchdog import HealthWatchdog
+from orchestrator.supervisor.port_manager import PortAllocation, resolve_simulator_ports
 
 logger = logging.getLogger(__name__)
 
 
-def create_app(app_root: Path | None = None) -> FastAPI:
+def create_app(app_root: Path | None = None, ports: PortAllocation | None = None) -> FastAPI:
     runtime = resolve_runtime_environment(app_root=app_root)
-    http_port = int(os.environ.get("AVIGILON_SIM_HTTP_PORT", "8080"))
-    rtsp_port = int(os.environ.get("AVIGILON_SIM_RTSP_PORT", "8554"))
+    active_ports = ports or resolve_simulator_ports()
+    http_port = active_ports.http_port
+    rtsp_port = active_ports.rtsp_port
     dry_run = os.environ.get("AVIGILON_SIM_DRY_RUN", "false").lower() in ("1", "true", "yes")
     preferred_com = os.environ.get("AVIGILON_SIM_COM_PORT") or None
 
@@ -43,7 +45,11 @@ def create_app(app_root: Path | None = None) -> FastAPI:
     stream_manager = StreamManager(runtime=runtime, prober=prober, builder=builder, rtsp_port=rtsp_port)
     bridge = HardwareBridgeDriver(preferred_port=preferred_com, dry_run=dry_run)
     scheduler = EventScheduler(repo=repo, stream_manager=stream_manager, bridge=bridge)
-    watchdog = HealthWatchdog(stream_manager=stream_manager, bridge=bridge)
+    watchdog = HealthWatchdog(
+        stream_manager=stream_manager,
+        bridge=bridge,
+        mediamtx_api_url=f"http://127.0.0.1:{active_ports.mediamtx_api_port}",
+    )
     onvif = OnvifProfileSService(repo=repo, http_port=http_port, rtsp_port=rtsp_port)
 
     container = AppContainer(
@@ -57,6 +63,7 @@ def create_app(app_root: Path | None = None) -> FastAPI:
         scheduler=scheduler,
         watchdog=watchdog,
         onvif=onvif,
+        ports=active_ports,
         http_port=http_port,
         rtsp_port=rtsp_port,
     )
@@ -112,7 +119,6 @@ def create_app(app_root: Path | None = None) -> FastAPI:
     app.include_router(system_router)
     app.include_router(onvif.router)
 
-    # Serve compiled React Operator Web UI in production / portable mode
     web_dist = runtime.web_dist_dir
     assets_dir = web_dist / "assets"
     if assets_dir.is_dir():

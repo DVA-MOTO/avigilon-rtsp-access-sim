@@ -16,6 +16,7 @@ from orchestrator.storage.database import DatabaseManager
 from orchestrator.storage.models import TriggerAuditRecord
 from orchestrator.storage.repositories import SimulatorRepository
 from orchestrator.supervisor.health_watchdog import HealthWatchdog
+from orchestrator.supervisor.port_manager import PortAllocation
 
 
 class TelemetryHub:
@@ -64,6 +65,7 @@ class AppContainer:
     scheduler: EventScheduler
     watchdog: HealthWatchdog
     onvif: OnvifProfileSService
+    ports: PortAllocation
     hub: TelemetryHub = field(default_factory=TelemetryHub)
     http_port: int = 8080
     rtsp_port: int = 8554
@@ -74,6 +76,7 @@ class AppContainer:
     def build_telemetry_payload(self) -> dict[str, object]:
         return {
             "type": "telemetry",
+            "ports": asdict(self.ports),
             "bridge": asdict(self.bridge.telemetry()),
             "watchdog": asdict(self.watchdog.status()),
             "streams": [asdict(s) for s in self.stream_manager.get_all_snapshots()],

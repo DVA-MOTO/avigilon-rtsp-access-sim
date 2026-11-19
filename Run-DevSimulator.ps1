@@ -1,0 +1,1 @@
+& "$PSScriptRoot\deploy\windows\Start-PortableSimulator.ps1" -DevMode

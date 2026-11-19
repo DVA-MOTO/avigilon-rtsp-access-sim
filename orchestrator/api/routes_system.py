@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import asdict
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
@@ -22,7 +23,13 @@ async def healthz(container: AppContainer = Depends(get_container)) -> dict[str,
         "db_integrity": db_ok,
         "mediamtx_reachable": wd.mediamtx_reachable,
         "active_streams": len(container.stream_manager.get_all_snapshots()),
+        "ports": asdict(container.ports),
     }
+
+
+@router.get("/api/ports")
+async def get_ports(container: AppContainer = Depends(get_container)) -> dict[str, object]:
+    return asdict(container.ports)
 
 
 @router.get("/api/telemetry")
