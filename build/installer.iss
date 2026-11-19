@@ -18,6 +18,8 @@ OutputBaseFilename=AvigilonSimulator-Setup
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
+CloseApplications=force
+CloseApplicationsFilter=*.exe
 
 [Files]
 Source: "..\dist\AvigilonSimulator-Portable-win64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -37,3 +39,36 @@ Filename: "{app}\AvigilonSimTray.exe"; Description: "Launch System Tray Service 
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\deploy\windows\uninstall-services.ps1"" -InstallRoot ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAvigilonSimServices"
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\data"
+Type: filesandordirs; Name: "{app}\logs"
+Type: filesandordirs; Name: "{app}\media_library"
+Type: filesandordirs; Name: "{app}\runtime"
+Type: filesandordirs; Name: "{app}"
+
+[Code]
+procedure StopSimulatorProcesses();
+var
+  ResultCode: Integer;
+begin
+  Exec('sc.exe', 'stop AvigilonSimOrchestrator', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('sc.exe', 'stop AvigilonSimMediaMTX', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /T /IM AvigilonSimTray.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /T /IM AvigilonSimOrchestrator.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /T /IM gst-launch-1.0.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /T /IM mediamtx.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(400);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopSimulatorProcesses();
+  Result := '';
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopSimulatorProcesses();
+  Result := True;
+end;

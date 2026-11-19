@@ -62,3 +62,7 @@ Clicking **`Export JSON`** in the top status bar downloads `avigilon-simulator-s
 ## 7. System Settings & Live Diagnostics Modal
 - Click **System Settings** in the top bar to view live console logs, download a .zip diagnostic bundle, monitor host RAM/disk and per-process memory, configure ports/ONVIF/COM settings, or restart services and purge the transcode cache.
 
+
+## 8. Clean Uninstallation
+- Uninstalling via **Windows Settings → Installed Apps** (or Start Menu **Uninstall**) automatically stops both Windows Services, terminates AvigilonSimTray.exe and media workers, removes scheduled tasks and firewall rules, and deletes C:\Program Files\AvigilonSimulator completely.
+

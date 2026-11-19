@@ -137,9 +137,13 @@ class _Win32TrayIcon:
 
 
 def main() -> None:
+    if sys.platform == "win32":
+        _mutex = ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\AvigilonSimTraySingleInstanceMutex")
+        if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+            return
     app_root = resolve_tray_root()
     root = tk.Tk()
-    root.title("Avigilon Simulator — Service Control Manager")
+    root.title("Avigilon Simulator â€” Service Control Manager")
     root.geometry("460x285")
     root.resizable(False, False)
     root.configure(bg="#0b1120")

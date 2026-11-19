@@ -1,24 +1,24 @@
-# EPIC_TRACKER.md â€” Itemized Epics, Tasks & Acceptance Criteria
+# EPIC_TRACKER.md Ã¢â‚¬â€ Itemized Epics, Tasks & Acceptance Criteria
 
 **Project:** Avigilon RTSP & Access Control Simulator (Windows Portable + Installer)
-**Rule:** Zero AI Drift â€” All code changes must reference an active Task ID below.
+**Rule:** Zero AI Drift Ã¢â‚¬â€ All code changes must reference an active Task ID below.
 
 ## Active Task Queue
-- **E1-T1**: MediaMTX Production Configuration & Stream Path Provisioning (`deploy/windows/mediamtx.yml`) â€” `COMPLETED`
-- **E1-T2**: Relocatable Media Runtime Resolver & Seamless Loop GStreamer Pipeline Builder (`orchestrator/media/runtime_paths.py`, `orchestrator/media/pipeline_builder.py`, `orchestrator/media/media_prober.py`) â€” `COMPLETED`
-- **E1-T3**: Isolated Per-Stream Worker Process Manager (`orchestrator/media/stream_worker.py`, `orchestrator/media/stream_manager.py`) â€” `COMPLETED`
-- **E1-T4**: Lightweight ONVIF Profile S Discovery Responder (`orchestrator/media/onvif_responder.py`) â€” `COMPLETED`
-- **E2-T1**: Atomic SQLite WAL Storage & Domain Models (`orchestrator/storage/*`) â€” `COMPLETED`
-- **E2-T2**: PTS-Anchored Trigger Engine with Latency Calibration (`orchestrator/scheduler/*`) â€” `COMPLETED`
-- **E2-T3**: Self-Recovery Health Supervisor & Win32 Power Keep-Alive (`orchestrator/supervisor/*`) â€” `COMPLETED`
-- **E3-T1**: Credential Bit-Packer & Wiegand/OSDP Protocol Codecs (`orchestrator/serial_bridge/codecs.py`) â€” `COMPLETED`
-- **E3-T2**: RP2040 Embedded Bridge Firmware (`firmware/card_bridge/*`) â€” `COMPLETED`
-- **E3-T3**: USB VID:PID + Serial Auto-Discovering Windows Serial Driver (`orchestrator/serial_bridge/bridge_driver.py`) â€” `COMPLETED`
-- **E4-T1**: FastAPI Control Plane, Hot-Reload Bus & WebSocket Telemetry (`orchestrator/api/*`) â€” `COMPLETED`
-- **E4-T2**: Operator Web UI â€” Timeline Scrubber, Credential Editor & Health Dashboard (`web-ui/src/*`) â€” `COMPLETED`
-- **E5-T1**: WinSW Service Manifests, Watchdog Script & PowerShell Hardening (`deploy/windows/*`) â€” `COMPLETED`
-- **E5-T2**: PyInstaller Portable Packager & Inno Setup `.exe` Installer Builder (`build/package-release.ps1`, `build/installer.iss`) â€” `COMPLETED`
-- **E5-T3**: Automated Unit, Protocol Framing, and Chaos Recovery Test Suite (`tests/*`) â€” `COMPLETED`
+- **E1-T1**: MediaMTX Production Configuration & Stream Path Provisioning (`deploy/windows/mediamtx.yml`) Ã¢â‚¬â€ `COMPLETED`
+- **E1-T2**: Relocatable Media Runtime Resolver & Seamless Loop GStreamer Pipeline Builder (`orchestrator/media/runtime_paths.py`, `orchestrator/media/pipeline_builder.py`, `orchestrator/media/media_prober.py`) Ã¢â‚¬â€ `COMPLETED`
+- **E1-T3**: Isolated Per-Stream Worker Process Manager (`orchestrator/media/stream_worker.py`, `orchestrator/media/stream_manager.py`) Ã¢â‚¬â€ `COMPLETED`
+- **E1-T4**: Lightweight ONVIF Profile S Discovery Responder (`orchestrator/media/onvif_responder.py`) Ã¢â‚¬â€ `COMPLETED`
+- **E2-T1**: Atomic SQLite WAL Storage & Domain Models (`orchestrator/storage/*`) Ã¢â‚¬â€ `COMPLETED`
+- **E2-T2**: PTS-Anchored Trigger Engine with Latency Calibration (`orchestrator/scheduler/*`) Ã¢â‚¬â€ `COMPLETED`
+- **E2-T3**: Self-Recovery Health Supervisor & Win32 Power Keep-Alive (`orchestrator/supervisor/*`) Ã¢â‚¬â€ `COMPLETED`
+- **E3-T1**: Credential Bit-Packer & Wiegand/OSDP Protocol Codecs (`orchestrator/serial_bridge/codecs.py`) Ã¢â‚¬â€ `COMPLETED`
+- **E3-T2**: RP2040 Embedded Bridge Firmware (`firmware/card_bridge/*`) Ã¢â‚¬â€ `COMPLETED`
+- **E3-T3**: USB VID:PID + Serial Auto-Discovering Windows Serial Driver (`orchestrator/serial_bridge/bridge_driver.py`) Ã¢â‚¬â€ `COMPLETED`
+- **E4-T1**: FastAPI Control Plane, Hot-Reload Bus & WebSocket Telemetry (`orchestrator/api/*`) Ã¢â‚¬â€ `COMPLETED`
+- **E4-T2**: Operator Web UI Ã¢â‚¬â€ Timeline Scrubber, Credential Editor & Health Dashboard (`web-ui/src/*`) Ã¢â‚¬â€ `COMPLETED`
+- **E5-T1**: WinSW Service Manifests, Watchdog Script & PowerShell Hardening (`deploy/windows/*`) Ã¢â‚¬â€ `COMPLETED`
+- **E5-T2**: PyInstaller Portable Packager & Inno Setup `.exe` Installer Builder (`build/package-release.ps1`, `build/installer.iss`) Ã¢â‚¬â€ `COMPLETED`
+- **E5-T3**: Automated Unit, Protocol Framing, and Chaos Recovery Test Suite (`tests/*`) Ã¢â‚¬â€ `COMPLETED`
 
 ---
 
@@ -40,3 +40,9 @@
 ## EPIC-9: UI/UX Audit Cleanup & MediaMTX Watchdog Auto-Recovery Hardening
 - **E9-T1** | Harden `HealthWatchdog` & `MediaMTXSupervisor` so consecutive MediaMTX probe failures automatically respawn `mediamtx.exe` / restart `AvigilonSimMediaMTX` | **COMPLETED**
 - **E9-T2** | Remove `Dry-Run` toggle from UI, replace `backoff` with `RETRYING` + inline failure reason, fix dropdown clipping & action tooltips, update tests, and sync developer/user docs | **COMPLETED**
+
+---
+
+## EPIC-10: Clean Uninstallation, Process Termination & Zero-Leftover Cleanup
+- **E10-T1** | Harden `deploy/windows/uninstall-services.ps1` and `orchestrator/tray_app.py` (single-instance mutex + clean exit) so services, scheduled tasks, firewall rules, `AvigilonSimTray.exe`, `AvigilonSimOrchestrator.exe`, `mediamtx.exe`, and `gst-launch-1.0.exe` terminate cleanly | **COMPLETED**
+- **E10-T2** | Update `build/installer.iss` with pre-install/pre-uninstall process termination hooks (`PrepareToInstall` / `InitializeUninstall`) and `[UninstallDelete]` cleanup so `C:\Program Files\AvigilonSimulator` is 100% removed, rebuild `AvigilonSimulator-Setup.exe`, and sync docs | **COMPLETED**
