@@ -71,3 +71,18 @@ File: `data/simulator.db` (`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PR
 ## 7. Installer Lifecycle & Single-Instance Tray Guard (`EPIC-10`)
 - **Single-Instance Tray Mutex (`orchestrator/tray_app.py`)**: Acquires `Local\AvigilonSimTraySingleInstanceMutex` via `CreateMutexW` on startup (`ERROR_ALREADY_EXISTS` exits immediately) so duplicate tray icons cannot spawn.
 - **Pre-Install / Pre-Uninstall Process Termination (`build/installer.iss` & `deploy/windows/uninstall-services.ps1`)**: Inno Setup's `PrepareToInstall` and `InitializeUninstall` `[Code]` hooks stop `AvigilonSimOrchestrator` and `AvigilonSimMediaMTX` services and terminate `AvigilonSimTray.exe`, `AvigilonSimOrchestrator.exe`, `gst-launch-1.0.exe`, and `mediamtx.exe` prior to file operations, while `[UninstallDelete]` removes runtime `data\`, `logs\`, `media_library\`, and `runtime\` directories.
+---
+
+## Phase 2 Architecture Refinements
+
+### 1. Real-Time Paced RTSP Publisher (UDP/TCP Compatibility)
+MediaMTX requires active inboundBytes and in-band SPS/PPS headers to successfully negotiate UDP RTP with VMS clients like Avigilon Unity Video. The publisher pipeline was migrated from GStreamer multifilesrc to a real-time FFmpeg stream copy (fmpeg -re -stream_loop -1 -c:v copy -bsf:v h264_mp4toannexb) to guarantee 1.0x frame pacing and prevent packetization-mode=0 rejection errors.
+
+### 2. Base64 -EncodedCommand for UAC Service Control
+Elevating PowerShell commands via Start-Process -Verb RunAs introduces severe quoting and tokenization hazards when paths contain spaces (e.g., C:\Program Files\AvigilonSimulator). All Service Control Manager actions (start, stop, estart) are now serialized to UTF-16LE Base64 strings and executed via powershell.exe -EncodedCommand for bulletproof execution.
+
+### 3. USB CDC BOOTSEL Disconnect Handling (WinError 31)
+When sending a 1200-baud DTR reset to trigger the RP2040 BOOTSEL mode on Windows (usbser.sys), the microcontroller immediately detaches from the USB bus. This raises a PermissionError (ERROR_GEN_FAILURE / WinError 31). The PicoFlasher explicitly catches this specific Win32 error as an expected success state and yields to the RPI-RP2 mass-storage mounting routine.
+
+### 4. MediaMTX v1.21.4 Telemetry Adaptation
+MediaMTX v1.21+ reports incoming stream traffic under the inboundBytes JSON key rather than ytesReceived. The HealthWatchdog falls back across both keys to prevent false-positive stall detections that would otherwise continuously restart healthy streams.

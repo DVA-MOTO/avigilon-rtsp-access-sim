@@ -66,3 +66,21 @@ Clicking **`Export JSON`** in the top status bar downloads `avigilon-simulator-s
 ## 8. Clean Uninstallation
 - Uninstalling via **Windows Settings → Installed Apps** (or Start Menu **Uninstall**) automatically stops both Windows Services, terminates AvigilonSimTray.exe and media workers, removes scheduled tasks and firewall rules, and deletes C:\Program Files\AvigilonSimulator completely.
 
+
+---
+
+## Hardware Connection Quick-Start
+
+1. **Mounting:** Press the Raspberry Pi Pico into the GeeekPi Screw Terminal board. **Ensure the Pico's Micro-USB port faces the same edge as the GeeekPi USB silkscreen.**
+2. **Optocoupler Mode:** If using an 8-channel optocoupler for Wiegand isolation, move its output jumper to **PNP (High-Level)**. 
+3. **USB Connection:** Plug the Pico into the Host PC using a data-capable Micro-USB cable. The bridge driver will automatically discover and lock onto its COM port.
+
+## Maintenance Stop Mode
+
+The simulator features a bulletproof self-recovery watchdog that automatically restarts services if they crash. 
+
+If you need to intentionally halt the simulator (e.g., for updates or manual debugging):
+1. Click **Stop All Services** in the Service Control Manager or the Web UI System Settings.
+2. This writes a data/manual_stop.lock sentinel file. 
+3. The background watchdog will pause its recovery loops while this file exists.
+4. To resume normal 24/7 operation, click **Start All Services**, **Restart All**, or reboot the Windows host PC.

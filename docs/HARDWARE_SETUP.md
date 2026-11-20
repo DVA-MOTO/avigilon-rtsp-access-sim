@@ -57,3 +57,23 @@ The Hardware Card Bridge uses a **Raspberry Pi Pico H (RP2040)** running `bin\av
    - Connect RS-485 `A` -> OP-CR-SDC `RS485+` (`A`)
    - Connect RS-485 `B` -> OP-CR-SDC `RS485-` (`B`)
    - Connect RS-485 `GND` -> OP-CR-SDC `GND`
+---
+
+## GeeekPi Expansion & 8CH Optocoupler Wiring Guide
+
+When using the **GeeekPi Screw Terminal Expansion Board** and an **8CH Optocoupler Isolation Module**, you must configure the optocoupler for **PNP (High-Level)** output. The Pico idles HIGH (3.3V) and pulses LOW (0V); setting the optocoupler to NPN will invert the Wiegand signal and cause panel read failures.
+
+> **⚠️ WARNING:** Never connect the access panel's VO or +12V reader power terminal to either board. Both the Pico and the optocoupler operate at 5V/3.3V logic levels. Supplying 12V will permanently destroy the microcontroller.
+
+### 1. Control Side: GeeekPi to Optocoupler Inputs
+*   **Wiegand Port 1 D0:** GeeekPi GP2 ➔ Optocoupler IN1
+*   **Wiegand Port 1 D1:** GeeekPi GP3 ➔ Optocoupler IN2
+*   **Wiegand Port 2 D0:** GeeekPi GP4 ➔ Optocoupler IN3
+*   **Wiegand Port 2 D1:** GeeekPi GP5 ➔ Optocoupler IN4
+*   **Logic Ground:** GeeekPi GND ➔ Optocoupler COM
+
+### 2. Field Side: Optocoupler Outputs to Access Panel (MP1501 / OP-CR-SDC)
+*   **5V Output Pull-up:** GeeekPi VBUS (or external 5V) ➔ Optocoupler VCC
+*   **Common Ground:** Optocoupler Output GND ➔ Panel Reader GND
+*   **Port 1 D0:** Optocoupler OUT1 ➔ Panel Reader D0 (Green)
+*   **Port 1 D1:** Optocoupler OUT2 ➔ Panel Reader D1 (White)
