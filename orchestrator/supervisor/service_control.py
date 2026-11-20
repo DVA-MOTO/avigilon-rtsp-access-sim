@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import ctypes
 import json
 import subprocess
@@ -83,6 +84,48 @@ def get_runtime_status(app_root: Path) -> SimulatorRuntimeStatus:
     return SimulatorRuntimeStatus("portable", m_st, o_st, overall, http_port, rtsp_port)
 
 
+def encode_powershell_script(script: str) -> str:
+    """Encode a PowerShell script as UTF-16LE Base64 for -EncodedCommand (zero quote escaping hazards)."""
+    return base64.b64encode(script.encode("utf-16le")).decode("ascii")
+
+
+def build_service_control_script(app_root: Path, action: str) -> str:
+    """Build the PowerShell service lifecycle script for start, stop, or restart."""
+    escaped_root = str(app_root.resolve()).replace("'", "''")
+    if action == "stop":
+        return (
+            "$ErrorActionPreference = 'SilentlyContinue'\n"
+            f"$Root = '{escaped_root}'\n"
+            "New-Item -ItemType Directory -Force -Path (Join-Path $Root 'data') | Out-Null\n"
+            "Set-Content -Path (Join-Path $Root 'data\\manual_stop.lock') -Value 'stopped_by_operator' -Force\n"
+            "Stop-Service -Name 'AvigilonSimOrchestrator' -Force\n"
+            "Stop-Service -Name 'AvigilonSimMediaMTX' -Force\n"
+            "$orchSvc = Join-Path $Root 'AvigilonSimOrchestratorService.exe'\n"
+            "$mtxSvc = Join-Path $Root 'AvigilonSimMediaMTXService.exe'\n"
+            "if (Test-Path $orchSvc) { & $orchSvc stop | Out-Null }\n"
+            "if (Test-Path $mtxSvc) { & $mtxSvc stop | Out-Null }\n"
+            "foreach ($p in @('ffmpeg.exe', 'gst-launch-1.0.exe', 'mediamtx.exe')) {\n"
+            "    taskkill.exe /F /T /IM $p 2>$null | Out-Null\n"
+            "}\n"
+        )
+    if action == "start":
+        return (
+            "$ErrorActionPreference = 'SilentlyContinue'\n"
+            f"$Root = '{escaped_root}'\n"
+            "Remove-Item -Path (Join-Path $Root 'data\\manual_stop.lock') -Force\n"
+            "Start-Service -Name 'AvigilonSimMediaMTX'\n"
+            "Start-Service -Name 'AvigilonSimOrchestrator'\n"
+        )
+    return (
+        "$ErrorActionPreference = 'SilentlyContinue'\n"
+        f"$Root = '{escaped_root}'\n"
+        "Remove-Item -Path (Join-Path $Root 'data\\manual_stop.lock') -Force\n"
+        "Restart-Service -Name 'AvigilonSimMediaMTX' -Force\n"
+        "Start-Sleep -Seconds 1\n"
+        "Restart-Service -Name 'AvigilonSimOrchestrator' -Force\n"
+    )
+
+
 def control_simulator(app_root: Path, action: str) -> None:
     lock_file = app_root / "data" / "manual_stop.lock"
     if action == "stop":
@@ -98,24 +141,27 @@ def control_simulator(app_root: Path, action: str) -> None:
             pass
 
     status = get_runtime_status(app_root)
-    lock_ps = str(lock_file).replace("'", "''")
     if status.mode == "service":
-        if action == "start":
-            ps_cmd = f"Remove-Item -Path '{lock_ps}' -Force -ErrorAction SilentlyContinue; Start-Service AvigilonSimMediaMTX -ErrorAction SilentlyContinue; Start-Service AvigilonSimOrchestrator -ErrorAction SilentlyContinue"
-        elif action == "stop":
-            ps_cmd = f"New-Item -ItemType Directory -Force -Path (Split-Path '{lock_ps}') | Out-Null; Set-Content -Path '{lock_ps}' -Value 'stopped_by_operator' -Force; Stop-Service AvigilonSimOrchestrator -Force -ErrorAction SilentlyContinue; Stop-Service AvigilonSimMediaMTX -Force -ErrorAction SilentlyContinue"
+        encoded = encode_powershell_script(build_service_control_script(app_root, action))
+        if is_admin():
+            subprocess.run(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
         else:
-            ps_cmd = f"Remove-Item -Path '{lock_ps}' -Force -ErrorAction SilentlyContinue; Restart-Service AvigilonSimMediaMTX -Force -ErrorAction SilentlyContinue; Restart-Service AvigilonSimOrchestrator -Force -ErrorAction SilentlyContinue"
-        subprocess.run(
-            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-             f"Start-Process powershell.exe -WindowStyle Hidden -Wait {'-Verb RunAs' if not is_admin() else ''} -ArgumentList '-NoProfile -Command {ps_cmd}'"],
-            creationflags=subprocess.CREATE_NO_WINDOW,
-        )
+            launcher = (
+                "Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait "
+                f"-ArgumentList '-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand','{encoded}'"
+            )
+            subprocess.run(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", launcher],
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
         return
 
     if action in ("stop", "restart"):
-        for exe in ("AvigilonSimOrchestrator.exe", "gst-launch-1.0.exe", "mediamtx.exe"):
-            subprocess.run(["taskkill", "/F", "/IM", exe], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+        for exe in ("AvigilonSimOrchestrator.exe", "ffmpeg.exe", "gst-launch-1.0.exe", "mediamtx.exe"):
+            subprocess.run(["taskkill", "/F", "/T", "/IM", exe], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
     if action in ("start", "restart"):
         orch_exe = app_root / "AvigilonSimOrchestrator.exe"
         if orch_exe.is_file():

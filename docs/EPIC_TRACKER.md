@@ -58,3 +58,4 @@
 - **E11-T1** | Update orchestrator/serial_bridge/pico_flasher.py & ridge_driver.py to release active COM handles before flashing and handle Windows USB CDC disconnect (PermissionError / WinError 31) during 1200-baud BOOTSEL reboot | **COMPLETED**
 - **E11-T2** | Fix window title encoding in orchestrator/tray_app.py and rebuild AvigilonSimTray.exe | **COMPLETED**
 - **E11-T3** | Add intentional maintenance-stop sentinel (data/manual_stop.lock) in service_control.py & watchdog-check.ps1 so manual "Stop All Services" stays stopped until started or system reboot | **COMPLETED**
+- **E11-T4** | Use UTF-16LE Base64 -EncodedCommand in orchestrator/supervisor/service_control.py so Start-Process -Verb RunAs cleanly writes data/manual_stop.lock and stops AvigilonSimOrchestrator and AvigilonSimMediaMTX without quote-escaping failures | **COMPLETED**
