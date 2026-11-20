@@ -1,5 +1,11 @@
 $ErrorActionPreference = "SilentlyContinue"
 $Root = (Resolve-Path "$PSScriptRoot\..\..").Path
+
+# Respect intentional operator shutdown via Tray Manager or Web UI "Stop All Services"
+if (Test-Path (Join-Path $Root "data\manual_stop.lock")) {
+    exit 0
+}
+
 $portsFile = Join-Path $Root "data\active_ports.json"
 $httpPort = 8080
 $apiPort = 9997

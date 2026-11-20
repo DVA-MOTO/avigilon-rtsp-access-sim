@@ -56,14 +56,37 @@ def find_rp2040_bootsel_drive(search_roots: list[Path] | None = None) -> Path | 
 
 
 def trigger_1200bps_bootsel(com_port: str) -> None:
-    """Open the RP2040 USB CDC port at 1200 baud and drop DTR to enter BOOTSEL mode."""
-    ser = serial.Serial(port=com_port, baudrate=1200, timeout=0.5)
+    """
+    Open the RP2040 USB CDC port at 1200 baud and drop DTR to enter BOOTSEL mode.
+    On Windows (usbser.sys), the RP2040 detaches USB CDC immediately upon DTR drop,
+    which commonly raises PermissionError / WinError 31 (ERROR_GEN_FAILURE) as the
+    device resets into RPI-RP2 mass-storage mode.
+    """
+    ser: serial.Serial | None = None
     try:
+        ser = serial.Serial()
+        ser.port = com_port
+        ser.baudrate = 1200
+        ser.timeout = 0.5
+        ser.write_timeout = 0.5
         ser.dtr = False
+        ser.open()
         time.sleep(0.05)
+        with contextlib.suppress(OSError, serial.SerialException):
+            ser.dtr = True
+            time.sleep(0.05)
+            ser.dtr = False
+        time.sleep(0.05)
+    except (PermissionError, OSError, serial.SerialException) as exc:
+        winerr = getattr(exc, "winerror", None)
+        if winerr == 31 or "not functioning" in str(exc).lower():
+            logger.info("RP2040 on %s detached USB CDC during 1200-baud BOOTSEL reset (WinError 31)", com_port)
+            return
+        raise
     finally:
-        with contextlib.suppress(Exception):
-            ser.close()
+        if ser is not None:
+            with contextlib.suppress(Exception):
+                ser.close()
 
 
 class PicoFlasher:
@@ -74,12 +97,14 @@ class PicoFlasher:
         uf2_path: Path,
         get_connected_port: Callable[[], str | None],
         disconnect_bridge: Callable[[], Awaitable[None]],
+        resume_bridge: Callable[[], None] | None = None,
         auto_flash_enabled: bool = True,
         search_roots: list[Path] | None = None,
     ) -> None:
         self._uf2_path = uf2_path
         self._get_connected_port = get_connected_port
         self._disconnect_bridge = disconnect_bridge
+        self._resume_bridge = resume_bridge
         self._auto_flash_enabled = auto_flash_enabled
         self._search_roots = search_roots
 
@@ -156,7 +181,7 @@ class PicoFlasher:
                     await self._disconnect_bridge()
                     await asyncio.to_thread(trigger_1200bps_bootsel, active_port)
 
-                    for _ in range(24):
+                    for _ in range(28):
                         await asyncio.sleep(0.25)
                         drive = await asyncio.to_thread(find_rp2040_bootsel_drive, self._search_roots)
                         if drive is not None:
@@ -165,8 +190,8 @@ class PicoFlasher:
                 if drive is None:
                     self._state = "error"
                     self._last_message = (
-                        "No Pico detected. Plug in a brand-new Pico (or hold the white BOOTSEL button while "
-                        "plugging in USB until RPI-RP2 mounts), then click Program Pico."
+                        "No Pico detected in BOOTSEL mode. Hold the white BOOTSEL button on the Pico while "
+                        "plugging in USB until RPI-RP2 appears, then click Program Pico."
                     )
                     raise RuntimeError(self._last_message)
 
@@ -178,7 +203,6 @@ class PicoFlasher:
                     try:
                         shutil.copyfile(self._uf2_path, dest_file)
                     except OSError:
-                        # RP2040 immediately resets and unmounts RPI-RP2 upon receiving the final UF2 block
                         if find_rp2040_bootsel_drive(self._search_roots) is not None:
                             raise
 
@@ -200,3 +224,6 @@ class PicoFlasher:
                 self._state = "error"
                 self._last_message = str(exc)
                 raise
+            finally:
+                if self._resume_bridge is not None:
+                    self._resume_bridge()

@@ -51,3 +51,10 @@
 - **E10-T5** | Gate stream startup on MediaMTX RTSP TCP socket readiness (tsp_port) in EmbeddedMediaMTXSupervisor to prevent cold-boot c=1 retries | **COMPLETED**
 - **E10-T6** | Read MediaMTX v1.21.4 inboundBytes in HealthWatchdog, enforce stream-format=avc (packetization-mode=1) in GStreamerPipelineBuilder, and fix transcode completion badge transition in App.tsx | **COMPLETED**
 - **E10-T7** | Switch RTSP publisher pipeline to real-time paced FFmpeg stream-copy (-re -stream_loop -1 -c:v copy) for reliable UDP/TCP RTP delivery to Avigilon Unity Video and repair all UTF-8 text encoding anomalies | **COMPLETED**
+
+---
+
+## EPIC-11: Pico 1200-Baud Flash Handshake, Tray Title Encoding & Maintenance Stop Mode
+- **E11-T1** | Update orchestrator/serial_bridge/pico_flasher.py & ridge_driver.py to release active COM handles before flashing and handle Windows USB CDC disconnect (PermissionError / WinError 31) during 1200-baud BOOTSEL reboot | **COMPLETED**
+- **E11-T2** | Fix window title encoding in orchestrator/tray_app.py and rebuild AvigilonSimTray.exe | **COMPLETED**
+- **E11-T3** | Add intentional maintenance-stop sentinel (data/manual_stop.lock) in service_control.py & watchdog-check.ps1 so manual "Stop All Services" stays stopped until started or system reboot | **COMPLETED**

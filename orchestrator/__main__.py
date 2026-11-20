@@ -20,6 +20,8 @@ from orchestrator.supervisor.port_manager import (
 
 def main() -> None:
     runtime = resolve_runtime_environment()
+    if "--resolve-ports" not in sys.argv:
+        (runtime.data_dir / "manual_stop.lock").unlink(missing_ok=True)
     ports = resolve_simulator_ports()
     write_active_ports_file(runtime.data_dir, ports)
 

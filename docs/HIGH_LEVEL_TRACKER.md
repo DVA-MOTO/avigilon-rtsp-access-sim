@@ -27,3 +27,6 @@
 
 ### Phase 2D â€” Installer & Uninstaller Lifecycle Hardening (`EPIC-10`)
 - **EPIC-10 (Clean Uninstallation & Zero-Leftover Cleanup):** COMPLETED
+
+### Phase 2E - Pico Flasher, Tray Title & Maintenance Stop Mode (EPIC-11)
+- **EPIC-11 (Pico Flash Handshake, Tray Title & Maintenance Stop):** COMPLETED

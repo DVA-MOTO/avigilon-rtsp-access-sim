@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import asyncio
 import contextlib
@@ -70,6 +70,7 @@ class HardwareBridgeDriver:
         self._error_count: int = 0
 
         self._io_lock = asyncio.Lock()
+        self._paused = False
         self._stop_event = asyncio.Event()
         self._supervisor_task: asyncio.Task[None] | None = None
 
@@ -127,6 +128,14 @@ class HardwareBridgeDriver:
             name="usb-bridge-supervisor",
         )
 
+    async def pause_for_flash(self) -> None:
+        self._paused = True
+        await self._disconnect()
+        await asyncio.sleep(0.25)
+
+    def resume_after_flash(self) -> None:
+        self._paused = False
+
     async def stop(self) -> None:
         self._stop_event.set()
         if self._supervisor_task is not None:
@@ -167,6 +176,10 @@ class HardwareBridgeDriver:
     async def _supervise_connection(self) -> None:
         while not self._stop_event.is_set():
             try:
+                if self._paused:
+                    with contextlib.suppress(TimeoutError):
+                        await asyncio.wait_for(self._stop_event.wait(), timeout=0.5)
+                    continue
                 if self._writer is None or self._writer.is_closing():
                     discovered = await asyncio.to_thread(self.discover_com_port)
                     if discovered is None:

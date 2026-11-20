@@ -143,7 +143,7 @@ def main() -> None:
             return
     app_root = resolve_tray_root()
     root = tk.Tk()
-    root.title("Avigilon Simulator â€” Service Control Manager")
+    root.title("Avigilon Simulator - Service Control Manager")
     root.geometry("460x285")
     root.resizable(False, False)
     root.configure(bg="#0b1120")

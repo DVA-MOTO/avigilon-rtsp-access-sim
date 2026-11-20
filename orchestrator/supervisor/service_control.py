@@ -84,15 +84,28 @@ def get_runtime_status(app_root: Path) -> SimulatorRuntimeStatus:
 
 
 def control_simulator(app_root: Path, action: str) -> None:
+    lock_file = app_root / "data" / "manual_stop.lock"
+    if action == "stop":
+        try:
+            lock_file.parent.mkdir(parents=True, exist_ok=True)
+            lock_file.write_text("stopped_by_operator\n", encoding="utf-8")
+        except OSError:
+            pass
+    elif action in ("start", "restart"):
+        try:
+            lock_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+
     status = get_runtime_status(app_root)
+    lock_ps = str(lock_file).replace("'", "''")
     if status.mode == "service":
         if action == "start":
-            ps_cmd = "Start-Service AvigilonSimMediaMTX -ErrorAction SilentlyContinue; Start-Service AvigilonSimOrchestrator -ErrorAction SilentlyContinue"
+            ps_cmd = f"Remove-Item -Path '{lock_ps}' -Force -ErrorAction SilentlyContinue; Start-Service AvigilonSimMediaMTX -ErrorAction SilentlyContinue; Start-Service AvigilonSimOrchestrator -ErrorAction SilentlyContinue"
         elif action == "stop":
-            ps_cmd = "Stop-Service AvigilonSimOrchestrator -Force -ErrorAction SilentlyContinue; Stop-Service AvigilonSimMediaMTX -Force -ErrorAction SilentlyContinue"
+            ps_cmd = f"New-Item -ItemType Directory -Force -Path (Split-Path '{lock_ps}') | Out-Null; Set-Content -Path '{lock_ps}' -Value 'stopped_by_operator' -Force; Stop-Service AvigilonSimOrchestrator -Force -ErrorAction SilentlyContinue; Stop-Service AvigilonSimMediaMTX -Force -ErrorAction SilentlyContinue"
         else:
-            ps_cmd = "Restart-Service AvigilonSimMediaMTX -Force -ErrorAction SilentlyContinue; Restart-Service AvigilonSimOrchestrator -Force -ErrorAction SilentlyContinue"
-        verb = [] if is_admin() else ["-Verb", "RunAs"]
+            ps_cmd = f"Remove-Item -Path '{lock_ps}' -Force -ErrorAction SilentlyContinue; Restart-Service AvigilonSimMediaMTX -Force -ErrorAction SilentlyContinue; Restart-Service AvigilonSimOrchestrator -Force -ErrorAction SilentlyContinue"
         subprocess.run(
             ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
              f"Start-Process powershell.exe -WindowStyle Hidden -Wait {'-Verb RunAs' if not is_admin() else ''} -ArgumentList '-NoProfile -Command {ps_cmd}'"],
