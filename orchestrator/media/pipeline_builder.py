@@ -50,7 +50,7 @@ class StreamPipelineSpec:
 
 
 class GStreamerPipelineBuilder:
-    """Builds Windows-safe gst-launch-1.0.exe argument vectors for continuous RTSP looping."""
+    """Builds real-time frame-paced RTSP publisher commands for continuous VMS looping."""
 
     def __init__(self, runtime: RuntimeEnvironment) -> None:
         self._runtime = runtime
@@ -61,30 +61,27 @@ class GStreamerPipelineBuilder:
 
     def build_command(self, spec: StreamPipelineSpec) -> list[str]:
         spec.validate()
-        gst_location = self._format_gst_location(spec.normalized_ts_path)
+        ts_input = str(spec.normalized_ts_path.resolve())
         return [
-            str(self._runtime.gst_launch_exe),
-            "-e",
-            "-q",
-            "multifilesrc",
-            f"location={gst_location}",
-            "loop=true",
-            "do-timestamp=true",
-            "!",
-            "tsdemux",
-            "!",
-            "h264parse",
-            "config-interval=-1",
-            "!",
-            "video/x-h264,stream-format=avc,alignment=au",
-            "!",
-            "queue",
-            "max-size-buffers=60",
-            "max-size-time=2000000000",
-            "leaky=downstream",
-            "!",
-            "rtspclientsink",
-            f"location={spec.publish_rtsp_url}",
-            f"protocols={spec.rtsp_transport}",
-            f"latency={spec.latency_ms}",
+            str(self._runtime.ffmpeg_exe),
+            "-hide_banner",
+            "-loglevel",
+            "warning",
+            "-re",
+            "-stream_loop",
+            "-1",
+            "-fflags",
+            "+genpts",
+            "-i",
+            ts_input,
+            "-an",
+            "-c:v",
+            "copy",
+            "-bsf:v",
+            "h264_mp4toannexb",
+            "-f",
+            "rtsp",
+            "-rtsp_transport",
+            spec.rtsp_transport,
+            spec.publish_rtsp_url,
         ]
