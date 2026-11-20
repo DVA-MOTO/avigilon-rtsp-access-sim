@@ -65,7 +65,7 @@ def create_app(app_root: Path | None = None, ports: PortAllocation | None = None
     template_mtx_cfg = runtime.app_root / "deploy" / "windows" / "mediamtx.yml"
     if template_mtx_cfg.is_file():
         render_runtime_mediamtx_config(template_mtx_cfg, runtime_mtx_cfg, active_ports)
-    mtx_supervisor = EmbeddedMediaMTXSupervisor(runtime.mediamtx_exe, runtime_mtx_cfg, active_ports.mediamtx_api_port)
+    mtx_supervisor = EmbeddedMediaMTXSupervisor(runtime.mediamtx_exe, runtime_mtx_cfg, active_ports.mediamtx_api_port, rtsp_port=active_ports.rtsp_port)
 
     async def _recover_mediamtx() -> None:
         st = get_runtime_status(runtime.app_root)

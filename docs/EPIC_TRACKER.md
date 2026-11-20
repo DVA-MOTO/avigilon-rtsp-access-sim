@@ -48,3 +48,4 @@
 - **E10-T2** | Update `build/installer.iss` with pre-install/pre-uninstall process termination hooks (`PrepareToInstall` / `InitializeUninstall`) and `[UninstallDelete]` cleanup so `C:\Program Files\AvigilonSimulator` is 100% removed, rebuild `AvigilonSimulator-Setup.exe`, and sync docs | **COMPLETED**
 - **E10-T3** | Separate WinSW wrapper executables (AvigilonSimOrchestratorService.exe & AvigilonSimMediaMTXService.exe) from AvigilonSimOrchestrator.exe and strip UTF-8 BOM from mediamtx.yml | **COMPLETED**
 - **E10-T4** | Bundle gstmultifile.dll (multifilesrc) in release GStreamer runtime, cap diagnostic .zip log tails at 512 KB, and add Blob download + loading fallback in SystemSettingsModal | **COMPLETED**
+- **E10-T5** | Gate stream startup on MediaMTX RTSP TCP socket readiness (tsp_port) in EmbeddedMediaMTXSupervisor to prevent cold-boot c=1 retries | **COMPLETED**
