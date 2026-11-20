@@ -76,7 +76,7 @@ class GStreamerPipelineBuilder:
             "h264parse",
             "config-interval=-1",
             "!",
-            "video/x-h264,stream-format=byte-stream,alignment=au",
+            "video/x-h264,stream-format=avc,alignment=au",
             "!",
             "queue",
             "max-size-buffers=60",

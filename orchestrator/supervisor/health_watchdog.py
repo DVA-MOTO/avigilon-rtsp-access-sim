@@ -124,7 +124,7 @@ class HealthWatchdog:
         for item in items:
             name = str(item.get("name") or "")
             if name:
-                path_bytes[name] = int(item.get("bytesReceived") or 0)
+                path_bytes[name] = int(item.get("inboundBytes") or item.get("bytesReceived") or 0)
 
         for snap in self._stream_manager.get_all_snapshots():
             slug = snap.stream_slug

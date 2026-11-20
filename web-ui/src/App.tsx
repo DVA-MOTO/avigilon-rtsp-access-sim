@@ -35,6 +35,7 @@ export function App() {
   const [watchdog, setWatchdog] = useState<WatchdogStatus | null>(null);
   const [liveWorkers, setLiveWorkers] = useState<Record<string, WorkerSnapshot>>({});
   const [transcodingMap, setTranscodingMap] = useState<Record<string, number>>({});
+  const [hasWsTelemetry, setHasWsTelemetry] = useState<boolean>(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
@@ -77,7 +78,17 @@ export function App() {
           setBridge(data.bridge);
           if (data.flasher) setFlasher(data.flasher);
           if (data.ports) setActivePorts(data.ports);
-          if (data.transcoding) setTranscodingMap(data.transcoding);
+          setHasWsTelemetry(true);
+          if (data.transcoding) {
+            setTranscodingMap((prev) => {
+              const prevKeys = Object.keys(prev);
+              const nextKeys = Object.keys(data.transcoding);
+              if (prevKeys.some((k) => !nextKeys.includes(k))) {
+                void refreshAll();
+              }
+              return data.transcoding;
+            });
+          }
           setWatchdog(data.watchdog);
           const map: Record<string, WorkerSnapshot> = {};
           for (const w of data.streams as WorkerSnapshot[]) map[w.stream_slug] = w;
@@ -126,7 +137,7 @@ export function App() {
       const created = await res.json();
       setSelectedStreamId(created.id);
       setNewSlug(`cam${streams.length + 2}`);
-      setInfoBanner(`Stream '${created.name}' queued — preparing seamless RTSP loop...`);
+      setInfoBanner(`Stream '${created.name}' queued â€” preparing seamless RTSP loop...`);
       await refreshAll();
     } finally { setCreatingStream(false); }
   };
@@ -204,12 +215,12 @@ export function App() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {streams.map((s) => {
               const w = liveWorkers[s.slug] ?? s.worker;
-              const tPct = transcodingMap[s.slug] ?? s.transcoding_pct;
+              const tPct = hasWsTelemetry ? transcodingMap[s.slug] : s.transcoding_pct;
               const badge = formatWorkerBadge(w?.state, tPct);
               const reason = !watchdog?.mediamtx_reachable
-                ? 'MediaMTX broker offline — auto-recovery in progress'
+                ? 'MediaMTX broker offline â€” auto-recovery in progress'
                 : (w?.state === 'backoff' || w?.state === 'failed')
-                  ? (w.last_error ?? 'Stream connection interrupted — retrying')
+                  ? (w.last_error ?? 'Stream connection interrupted â€” retrying')
                   : null;
               return (
                 <div key={s.id} className={`stream-item ${s.id === activeStream?.id ? 'active' : ''}`} onClick={() => setSelectedStreamId(s.id)}>

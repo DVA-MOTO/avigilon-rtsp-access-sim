@@ -49,3 +49,4 @@
 - **E10-T3** | Separate WinSW wrapper executables (AvigilonSimOrchestratorService.exe & AvigilonSimMediaMTXService.exe) from AvigilonSimOrchestrator.exe and strip UTF-8 BOM from mediamtx.yml | **COMPLETED**
 - **E10-T4** | Bundle gstmultifile.dll (multifilesrc) in release GStreamer runtime, cap diagnostic .zip log tails at 512 KB, and add Blob download + loading fallback in SystemSettingsModal | **COMPLETED**
 - **E10-T5** | Gate stream startup on MediaMTX RTSP TCP socket readiness (tsp_port) in EmbeddedMediaMTXSupervisor to prevent cold-boot c=1 retries | **COMPLETED**
+- **E10-T6** | Read MediaMTX v1.21.4 inboundBytes in HealthWatchdog, enforce stream-format=avc (packetization-mode=1) in GStreamerPipelineBuilder, and fix transcode completion badge transition in App.tsx | **COMPLETED**
