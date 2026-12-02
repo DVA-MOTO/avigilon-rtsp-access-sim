@@ -1,4 +1,4 @@
-﻿#include "wiegand_tx.h"
+#include "wiegand_tx.h"
 #include "bridge_pins.h"
 
 namespace {
@@ -22,7 +22,7 @@ void wiegand_init_safe_pins() {
     };
     for (uint8_t pin : all_pins) {
         pinMode(pin, OUTPUT);
-        digitalWrite(pin, LOW);  // Idle LOW keeps optocoupler open -> panel lines remain High-Z 5V
+        digitalWrite(pin, LOW);
     }
 }
 
@@ -44,17 +44,14 @@ bool wiegand_transmit(uint8_t channel, const char* bitstring, uint32_t pulse_wid
         }
         const uint8_t active_pin = (bit == '0') ? d0_pin : d1_pin;
 
-        noInterrupts();
         digitalWrite(active_pin, HIGH);
         delayMicroseconds(pw);
         digitalWrite(active_pin, LOW);
-        interrupts();
+
+        rp2040.wdt_reset();
 
         if (bitstring[i + 1] != '\0') {
             delayMicroseconds(inter_delay);
-        }
-        if ((i & 0x0F) == 0x0F) {
-            rp2040.wdt_reset();
         }
     }
     return true;

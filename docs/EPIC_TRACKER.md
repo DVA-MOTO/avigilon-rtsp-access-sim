@@ -59,3 +59,8 @@
 - **E11-T2** | Fix window title encoding in orchestrator/tray_app.py and rebuild AvigilonSimTray.exe | **COMPLETED**
 - **E11-T3** | Add intentional maintenance-stop sentinel (data/manual_stop.lock) in service_control.py & watchdog-check.ps1 so manual "Stop All Services" stays stopped until started or system reboot | **COMPLETED**
 - **E11-T4** | Use UTF-16LE Base64 -EncodedCommand in orchestrator/supervisor/service_control.py so Start-Process -Verb RunAs cleanly writes data/manual_stop.lock and stops AvigilonSimOrchestrator and AvigilonSimMediaMTX without quote-escaping failures | **COMPLETED**
+---
+
+## EPIC-12: RP2040 Wiegand Bit-Bang Watchdog & USB CDC Stability Hardening
+- **E12-T1** | Inspect and harden irmware/card_bridge/src/wiegand_tx.cpp and ridge_pins.h so wiegand_transmit() validates channels, resets p2040.wdt_reset() on every bit, services USB CDC safely, and never triggers an RP2040 reset during card read bursts | **COMPLETED**
+- **E12-T2** | Recompile in/avigilon_card_bridge_pico.uf2 via PlatformIO, run test suite, and rebuild AvigilonSimulator-Setup.exe | **COMPLETED**

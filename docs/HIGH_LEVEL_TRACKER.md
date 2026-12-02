@@ -30,3 +30,5 @@
 
 ### Phase 2E - Pico Flasher, Tray Title & Maintenance Stop Mode (EPIC-11)
 - **EPIC-11 (Pico Flash Handshake, Tray Title & Maintenance Stop):** COMPLETED
+### Phase 2F - RP2040 Wiegand Firmware Watchdog & USB Stability (EPIC-12)
+- **EPIC-12 (RP2040 Firmware Watchdog & USB CDC Hardening):** COMPLETED
