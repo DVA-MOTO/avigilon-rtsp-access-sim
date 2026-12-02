@@ -73,18 +73,52 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
 
         {tab === 'hardware' && (
           <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
-            <h3>Programming the Raspberry Pi Pico H (Automatic &amp; One-Click)</h3>
+            <h3>Programming the Raspberry Pi Pico (Automatic &amp; One-Click)</h3>
             <ol>
               <li><strong>Zero-Touch Auto-Flash (Default)</strong>: With <strong>Auto-Flash: ON</strong> in the top bar, plug a brand-new Pico into USB (or hold <strong>BOOTSEL</strong> while plugging in). The simulator detects <code>RPI-RP2</code> and flashes <code>avigilon_card_bridge_pico.uf2</code> automatically.</li>
               <li><strong>One-Click Program Pico Button</strong>: Click <strong>Program Pico</strong> in the top bar at any time to reboot an active Pico into <code>BOOTSEL</code> mode over USB and push the firmware automatically.</li>
             </ol>
-            <h3>GPIO &amp; Panel Terminal Pinout</h3>
-            <ul>
-              <li><strong>Channel 1 (GP2 D0 / GP3 D1)</strong> → Mercury MP1501 Reader Port 1 (<code>TB2-3 DAT0</code>, <code>TB2-4 DAT1</code>, <code>TB2-2 GND</code>)</li>
-              <li><strong>Channel 2 (GP4 D0 / GP5 D1)</strong> → Mercury MP1501 Reader Port 2 (<code>TB3-3 DAT0</code>, <code>TB3-4 DAT1</code>, <code>TB3-2 GND</code>)</li>
-              <li><strong>Channel 3 (GP6 D0 / GP7 D1)</strong> → Avigilon OP-CR-SDC Reader (<code>D0</code>, <code>D1</code>, <code>GND</code>)</li>
-              <li><strong>OSDP RS-485 (GP12 TX, GP13 RX, GP14 DE)</strong> → Panel RS-485 <code>A / B / GND</code> (9600 bps)</li>
-            </ul>
+
+            <h3>Dual-Panel Isolated Wiegand Wiring (Unity Access + Alta Access)</h3>
+            <p>
+              Using standard 6-conductor reader cable (<strong>Red, Black, White, Green, Brown, Blue</strong>) with a GeeekPi Screw Terminal Expansion Board and an 8-Channel EL814 Optocoupler Isolation Module (<code>NPN/PNP &rarr; NPN</code>). A single <strong>Channel 1</strong> trigger fires both systems simultaneously on the same timestamp while keeping the Pico optically isolated from both panels (recommended Pulse Width: <strong>100 &mu;s</strong>).
+            </p>
+            <pre
+              className="mono"
+              style={{
+                background: '#080d18',
+                border: '1px solid #1e293b',
+                borderRadius: 6,
+                padding: 12,
+                fontSize: 12,
+                lineHeight: 1.6,
+                overflowX: 'auto',
+                color: '#e2e8f0',
+              }}
+            >{`--- 1. CONTROL SIDE: GeeekPi Pico Board > 8CH Optocoupler Input (Top) ---
+Pico 3V3 > Octo COM (top)
+Pico GP2 (Reader 1 D0) > Octo O1 (IN 01) AND jumper to Octo O3 (IN 03)
+Pico GP3 (Reader 1 D1) > Octo O2 (IN 02) AND jumper to Octo O4 (IN 04)
+Pico VBUS > Disconnected (leave empty)
+Pico GND > Disconnected (leave empty)
+
+--- 2. FIELD SIDE A: Optocoupler Output (Bottom) > Avigilon Unity Access ---
+Octo VCC (bottom) > Disconnected (leave empty)
+Octo GND (bottom) > Unity Access Reader Ground [Black Wire]
+Octo OUT 01 (bottom) > Unity Access D0 [Green Wire]
+Octo OUT 02 (bottom) > Unity Access D1 [White Wire]
+Unity Access VO / +12V [Red Wire] > Disconnected (leave empty & tape off)
+Unity Access LED / Buzzer [Brown & Blue Wires] > Disconnected (leave empty)
+
+--- 3. FIELD SIDE B: Optocoupler Output (Bottom) > Avigilon Alta Access ---
+Octo GND (bottom) > Alta Access Reader Ground [Black Wire]
+Octo OUT 03 (bottom) > Alta Access D0 [Green Wire]
+Octo OUT 04 (bottom) > Alta Access D1 [White Wire]
+Alta Access +12V [Red Wire] > Disconnected (leave empty & tape off)
+Alta Access LED / Buzzer [Brown & Blue Wires] > Disconnected (leave empty)`}</pre>
+            <p style={{ fontSize: 12, color: '#94a3b8' }}>
+              <strong>Note:</strong> Never connect the panel&apos;s +12V / VO reader power wire (<strong>Red</strong>) to the Pico or optocoupler board. For single-panel setups, omit the <code>O3</code> / <code>O4</code> jumpers and Field Side B connections.
+            </p>
           </div>
         )}
 
@@ -92,7 +126,7 @@ export function HelpGuideModal({ open, onClose, rtspPort = 8554, httpPort = 8080
           <div style={{ lineHeight: 1.6, color: '#cbd5e1' }}>
             <h3>Avigilon Unity Video</h3>
             <ol>
-              <li>Open <strong>Site Setup → Connect/Disconnect Devices → Find Device</strong>.</li>
+              <li>Open <strong>Site Setup &rarr; Connect/Disconnect Devices &rarr; Find Device</strong>.</li>
               <li>Select <strong>Generic RTSP</strong> (or <strong>ONVIF</strong> if UDP 3702 is free), paste the LAN <code>rtsp://</code> URL from the stream card, choose <strong>TCP</strong> transport, and connect.</li>
               <li>Link the camera to your MP1501 or OP-CR-SDC door in Unity Access / ACM to bookmark badge events on the timeline.</li>
             </ol>
