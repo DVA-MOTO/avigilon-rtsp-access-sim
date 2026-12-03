@@ -5,6 +5,7 @@ import ctypes
 import json
 import subprocess
 import sys
+from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -126,6 +127,58 @@ def build_service_control_script(app_root: Path, action: str) -> str:
     )
 
 
+def _run_elevated_tray_action(app_root: Path, action: str) -> bool:
+    """Elevate AvigilonSimTray.exe directly via ShellExecuteExW so Windows UAC shows our branded app name & icon."""
+    if sys.platform != "win32":
+        return False
+    tray_exe = app_root / "AvigilonSimTray.exe"
+    if getattr(sys, "frozen", False) and Path(sys.executable).name.lower() == "avigilonsimtray.exe":
+        target_exe = Path(sys.executable).resolve()
+        params = f'--elevated-action {action} --app-root "{app_root.resolve()}"'
+    elif tray_exe.is_file():
+        target_exe = tray_exe.resolve()
+        params = f'--elevated-action {action} --app-root "{app_root.resolve()}"'
+    else:
+        return False
+
+    SEE_MASK_NOCLOSEPROCESS = 0x00000040
+
+    class SHELLEXECUTEINFOW(ctypes.Structure):
+        _fields_ = [
+            ("cbSize", wintypes.DWORD),
+            ("fMask", wintypes.ULONG),
+            ("hwnd", wintypes.HWND),
+            ("lpVerb", wintypes.LPCWSTR),
+            ("lpFile", wintypes.LPCWSTR),
+            ("lpParameters", wintypes.LPCWSTR),
+            ("lpDirectory", wintypes.LPCWSTR),
+            ("nShow", ctypes.c_int),
+            ("hInstApp", wintypes.HINSTANCE),
+            ("lpIDList", ctypes.c_void_p),
+            ("lpClass", wintypes.LPCWSTR),
+            ("hkeyClass", wintypes.HKEY),
+            ("dwHotKey", wintypes.DWORD),
+            ("hIconOrMonitor", wintypes.HANDLE),
+            ("hProcess", wintypes.HANDLE),
+        ]
+
+    sei = SHELLEXECUTEINFOW()
+    sei.cbSize = ctypes.sizeof(SHELLEXECUTEINFOW)
+    sei.fMask = SEE_MASK_NOCLOSEPROCESS
+    sei.lpVerb = "runas"
+    sei.lpFile = str(target_exe)
+    sei.lpParameters = params
+    sei.lpDirectory = str(app_root.resolve())
+    sei.nShow = 0  # SW_HIDE
+
+    if not ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(sei)):  # type: ignore[attr-defined]
+        return True  # User canceled UAC prompt; do not fall back to PowerShell UAC
+    if sei.hProcess:
+        ctypes.windll.kernel32.WaitForSingleObject(sei.hProcess, 30000)  # type: ignore[attr-defined]
+        ctypes.windll.kernel32.CloseHandle(sei.hProcess)  # type: ignore[attr-defined]
+    return True
+
+
 def control_simulator(app_root: Path, action: str) -> None:
     lock_file = app_root / "data" / "manual_stop.lock"
     if action == "stop":
@@ -142,21 +195,24 @@ def control_simulator(app_root: Path, action: str) -> None:
 
     status = get_runtime_status(app_root)
     if status.mode == "service":
-        encoded = encode_powershell_script(build_service_control_script(app_root, action))
         if is_admin():
+            encoded = encode_powershell_script(build_service_control_script(app_root, action))
             subprocess.run(
                 ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
                 creationflags=subprocess.CREATE_NO_WINDOW,
             )
-        else:
-            launcher = (
-                "Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait "
-                f"-ArgumentList '-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand','{encoded}'"
-            )
-            subprocess.run(
-                ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", launcher],
-                creationflags=subprocess.CREATE_NO_WINDOW,
-            )
+            return
+        if _run_elevated_tray_action(app_root, action):
+            return
+        encoded = encode_powershell_script(build_service_control_script(app_root, action))
+        launcher = (
+            "Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait "
+            f"-ArgumentList '-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand','{encoded}'"
+        )
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", launcher],
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
         return
 
     if action in ("stop", "restart"):

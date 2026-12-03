@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import argparse
 import ctypes
 import os
-import subprocess
 import sys
 import threading
 import tkinter as tk
@@ -19,8 +19,19 @@ def resolve_tray_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
+def resolve_tray_icon_path(app_root: Path) -> Path | None:
+    candidates = [
+        app_root / "assets" / "tray_icon.ico",
+        Path(getattr(sys, "_MEIPASS", app_root)) / "assets" / "tray_icon.ico",
+    ]
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
+
+
 class _Win32TrayIcon:
-    """Pure Win32 Shell_NotifyIconW system tray icon with right-click popup menu."""
+    """Pure Win32 Shell_NotifyIconW system tray icon with custom branded .ico and right-click popup menu."""
 
     WM_TRAY = 0x0400 + 20
     WM_LBUTTONDBLCLK = 0x0203
@@ -33,8 +44,12 @@ class _Win32TrayIcon:
     NIF_TIP = 0x00000004
     TPM_RETURNCMD = 0x0100
     TPM_NONOTIFY = 0x0080
+    IMAGE_ICON = 1
+    LR_LOADFROMFILE = 0x00000010
+    LR_DEFAULTSIZE = 0x00000040
 
-    def __init__(self, on_open_ui: callable, on_show_win: callable, on_action: callable, on_exit: callable) -> None:
+    def __init__(self, icon_path: Path | None, on_open_ui: callable, on_show_win: callable, on_action: callable, on_exit: callable) -> None:
+        self._icon_path = icon_path
         self._on_open_ui = on_open_ui
         self._on_show_win = on_show_win
         self._on_action = on_action
@@ -42,12 +57,30 @@ class _Win32TrayIcon:
         self._hwnd = 0
         self._u32 = ctypes.windll.user32
         self._k32 = ctypes.windll.kernel32
+        self._custom_hicon = self._load_custom_icon()
+
+    def _load_custom_icon(self) -> int:
+        if self._icon_path and self._icon_path.is_file():
+            hicon = self._u32.LoadImageW(
+                None,
+                str(self._icon_path),
+                self.IMAGE_ICON,
+                16,
+                16,
+                self.LR_LOADFROMFILE,
+            )
+            if hicon:
+                return int(hicon)
+        return 0
 
     def _build_nid(self, tip: str, overall: str) -> ctypes.Structure:
         u32 = self._u32
-        # IDI_APPLICATION=32512, IDI_WARNING=32515, IDI_ERROR=32513
-        icon_id = 32512 if overall == "running" else (32515 if overall == "degraded" else 32513)
-        hicon = u32.LoadIconW(None, ctypes.c_void_p(icon_id))
+        if overall == "running" and self._custom_hicon:
+            hicon = self._custom_hicon
+        else:
+            # IDI_APPLICATION=32512, IDI_WARNING=32515, IDI_ERROR=32513
+            icon_id = 32512 if overall == "running" else (32515 if overall == "degraded" else 32513)
+            hicon = self._custom_hicon or u32.LoadIconW(None, ctypes.c_void_p(icon_id))
 
         class NOTIFYICONDATAW(ctypes.Structure):
             _fields_ = [
@@ -137,16 +170,34 @@ class _Win32TrayIcon:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--elevated-action", choices=["start", "stop", "restart"], default=None)
+    parser.add_argument("--app-root", default=None)
+    args, _ = parser.parse_known_args()
+
+    app_root = Path(args.app_root).resolve() if args.app_root else resolve_tray_root()
+
+    # Headless elevated execution path triggered by UAC prompt on AvigilonSimTray.exe
+    if args.elevated_action:
+        control_simulator(app_root, args.elevated_action)
+        return
+
     if sys.platform == "win32":
         _mutex = ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\AvigilonSimTraySingleInstanceMutex")
         if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
             return
-    app_root = resolve_tray_root()
+
+    icon_path = resolve_tray_icon_path(app_root)
     root = tk.Tk()
     root.title("Avigilon Simulator - Service Control Manager")
     root.geometry("460x285")
     root.resizable(False, False)
     root.configure(bg="#0b1120")
+    if icon_path:
+        try:
+            root.iconbitmap(default=str(icon_path))
+        except Exception:
+            pass
 
     lbl_overall = tk.Label(root, text="Checking services...", font=("Segoe UI", 12, "bold"), fg="#e2e8f0", bg="#0b1120")
     lbl_overall.pack(pady=(14, 4))
@@ -186,6 +237,7 @@ def main() -> None:
               command=lambda: os.startfile(str(app_root / "logs")) if (app_root / "logs").is_dir() else None).pack(side="left", padx=4)
 
     tray = _Win32TrayIcon(
+        icon_path=icon_path,
         on_open_ui=lambda: root.after(0, _open_ui),
         on_show_win=lambda: root.after(0, lambda: (root.deiconify(), root.lift())),
         on_action=lambda a: root.after(0, lambda: _run_action(a)),
