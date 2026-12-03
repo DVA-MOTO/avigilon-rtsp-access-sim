@@ -28,7 +28,7 @@ Source: "..\dist\AvigilonSimulator-Portable-win64\*"; DestDir: "{app}"; Flags: i
 
 [Icons]
 Name: "{group}\Avigilon Simulator Service Tray"; Filename: "{app}\AvigilonSimTray.exe"
-Name: "{group}\Open Avigilon Simulator Web UI"; Filename: "powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "; IconFilename: {app}\assets\app_icon.ico"{app}\deploy\windows\Open-WebUI.ps1"""
+Name: "{group}\Open Avigilon Simulator Web UI"; Filename: "powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\deploy\windows\Open-WebUI.ps1"""; IconFilename: "{app}\assets\app_icon.ico"
 Name: "{group}\Pico Hardware Bridge Firmware (.uf2)"; Filename: "{app}\bin"
 Name: "{group}\User & Hardware Setup Guide"; Filename: "{app}\docs\USER_GUIDE.md"
 Name: "{commonstartup}\Avigilon Simulator Service Tray"; Filename: "{app}\AvigilonSimTray.exe"
