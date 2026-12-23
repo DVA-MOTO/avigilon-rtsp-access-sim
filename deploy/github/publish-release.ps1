@@ -8,7 +8,8 @@ $env:Path = "C:\Program Files\GitHub CLI;" + `
     [System.Environment]::GetEnvironmentVariable("Path", "User")
 
 Write-Host "[1/4] Auditing Git index & commit history for >90MB binaries..." -ForegroundColor Cyan
-git rm -r --cached --ignore-unmatch dist runtime web-ui/node_modules website/node_modules website/build bin/mediamtx.exe 2>$null | Out-Null
+$ErrorActionPreference = "Continue"
+git rm -r --cached --ignore-unmatch dist runtime web-ui/node_modules website/node_modules website/build bin/mediamtx.exe install.cmd data/normalized_cache 2>$null | Out-Null
 
 $largeBlobs = @()
 $allObjs = git rev-list --objects --all 2>$null
@@ -21,34 +22,42 @@ if ($LASTEXITCODE -eq 0 -and $allObjs) {
         }
     }
 }
+$ErrorActionPreference = "Stop"
 
 if ($largeBlobs.Count -gt 0) {
     Write-Host "Stripping historical >90MB blobs into clean release branch (local dist/ files preserved)..." -ForegroundColor Yellow
     $curBranch = (git branch --show-current).Trim()
     if (-not $curBranch) { $curBranch = "master" }
     git checkout --orphan _clean_public_release
-    git rm -rf --cached . | Out-Null
+    $ErrorActionPreference = "Continue"
+    git rm -rf --cached . 2>$null | Out-Null
+    $ErrorActionPreference = "Stop"
     git add .
     git commit -m "feat: initial public release of Avigilon Simulator RTSP Streamer & Access Bridge with Docusaurus portal"
     git branch -M $curBranch
 } else {
     git add .
+    $ErrorActionPreference = "Continue"
     git diff --cached --quiet
-    if ($LASTEXITCODE -ne 0) {
-        git commit -m "docs(portal): add Docusaurus v3 portal, interactive block diagrams, and GitHub Pages workflow (EPIC-14)"
+    $hasDiff = ($LASTEXITCODE -ne 0)
+    $ErrorActionPreference = "Stop"
+    if ($hasDiff) {
+        git commit -m "chore(release): finalize PS5.1-safe GitHub Pages & release publisher (E14-T4)"
     }
 }
 
-Write-Host "[2/4] Authenticating GitHub CLI & creating/pushing public repository..." -ForegroundColor Cyan
-gh auth status 2>$null
+Write-Host "[2/4] Verifying GitHub CLI & pushing public repository..." -ForegroundColor Cyan
+$ErrorActionPreference = "Continue"
+gh auth status
 if ($LASTEXITCODE -ne 0) {
+    $ErrorActionPreference = "Stop"
     gh auth login --web -p https
 }
 
 $RepoName = "avigilon-rtsp-access-sim"
-$hasOrigin = $false
-git remote get-url origin 2>$null | Out-Null
-if ($LASTEXITCODE -eq 0) { $hasOrigin = $true }
+$remotes = @(git remote)
+$hasOrigin = ($remotes -contains "origin")
+$ErrorActionPreference = "Stop"
 
 if (-not $hasOrigin) {
     gh repo create $RepoName --public --source=. --remote=origin --description "Avigilon Simulator RTSP Streamer and Access Control Hardware Bridge (Unity & Alta)" --push
@@ -75,7 +84,7 @@ gh api --method PUT  "repos/$OwnerRepo/pages" -f build_type="workflow" 2>$null |
 gh workflow run "deploy-docs.yml" 2>$null | Out-Null
 $ErrorActionPreference = "Stop"
 
-Write-Host "[4/4] Publishing v1.0.0 GitHub Release assets..." -ForegroundColor Cyan
+Write-Host "[4/4] Uploading v1.0.0 GitHub Release assets (~536 MB total, may take 1-3 min)..." -ForegroundColor Cyan
 $Assets = @()
 foreach ($relFile in @("dist\AvigilonSimulator-Setup.exe", "dist\AvigilonSimulator-Portable-win64.zip", "bin\avigilon_card_bridge_pico.uf2")) {
     $full = Join-Path $RepoRoot $relFile
