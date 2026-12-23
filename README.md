@@ -5,7 +5,7 @@ This allows you to create video loops to stream into Avigilon Unity or Alta and 
 ## Hosted Interactive Documentation (Zero Install / Zero Local Server)
 
 Browse End-User Wiring Guides, Interactive Block Diagrams, and Exhaustive Developer Documentation via GitHub Pages:
-`https://<owner>.github.io/avigilon-rtsp-access-sim/`
+`https://DVA-MOTO.github.io/avigilon-rtsp-access-sim/`
 
 ## Goals
 
