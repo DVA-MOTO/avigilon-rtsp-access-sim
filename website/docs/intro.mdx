@@ -1,0 +1,39 @@
+---
+slug: /
+sidebar_position: 1
+title: Avigilon Simulator RTSP Streamer and Access
+---
+import InteractiveArchitectureExplorer from '@site/src/components/InteractiveArchitectureExplorer';
+import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
+
+# Avigilon Simulator RTSP Streamer and Access
+
+Create seamless H.264 RTSP video loops to stream into **Avigilon Unity** or **Avigilon Alta** while triggering physical, optically isolated card reads to **Unity Access** and **Alta Access** at specific presentation timestamps (PTS) in the video.
+
+## Goals
+
+- Allow for repeatable demo and QA testing of synchronized video and access control workflows.
+
+<InteractiveArchitectureExplorer />
+
+<ZoomableDiagram title="End-to-End RTSP Loop & Simultaneous Dual-Panel Wiegand Signal Flow">
+
+~~~mermaid
+flowchart LR
+  UI[React Timeline WebUI :8080] <--> API[FastAPI + SQLite WAL]
+  TRAY[AvigilonSimTray.exe Branded UAC] --> API
+  API --> FF[FFmpeg -re -stream_loop -1] --> MTX[MediaMTX :8554/:8555]
+  MTX ==> UV[Avigilon Unity Video]
+  MTX ==> AV[Avigilon Alta Cloud Connector]
+  API --> PTS[Circular PTS Scheduler] ==>|USB CDC 115200| PICO[RP2040 Pico + GeeekPi]
+  PICO ==>|3V3 to COM GP2 to O1+O3 GP3 to O2+O4| OPTO[8CH EL814 Optocoupler]
+  OPTO ==> UA[Unity Access MP1501]
+  OPTO ==> AA[Alta Access OP-CR-SDC]
+~~~
+
+</ZoomableDiagram>
+
+## Known Issues
+
+- **Default Target Access Panel (`1501 Reader 1`):** Leave the Target access panel set to default setting (`1501 Reader 1`). Only one Wiegand target (`Channel 1`) is currently active; dual-panel Unity + Alta firing is driven simultaneously via optocoupler channels `O1`/`O2` and `O3`/`O4`.
+- **Resource Intensity:** May be CPU/memory resource-intensive depending on uploaded clips and quantity being streamed.

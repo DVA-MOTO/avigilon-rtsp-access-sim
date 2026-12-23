@@ -1,0 +1,25 @@
+---
+sidebar_position: 2
+title: RTSP Loop & PTS Engine
+---
+import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
+
+# Seamless RTSP Loop Pipeline & Circular PTS Math
+
+- **Two-Stage Media Engine:** Uploaded MP4/MKV files are probed via `ffprobe` and normalized once into closed-GOP constant-FPS H.264 (`yuv420p`, `+faststart`), then streamed infinitely via `-re -stream_loop -1 -c:v copy -an -f rtsp -rtsp_transport tcp` into persistent `MediaMTX` sessions so Avigilon Unity and Alta Cloud Connector maintain continuous TCP sockets across loop boundaries.
+- **Dynamic Port Collision Avoidance:** Startup and installer probes shift MediaMTX from TCP `8554` to `8555` (`data/active_ports.json`) whenever Avigilon `MediaGatewayService` holds `8554`.
+- **Circular PTS Evaluator:** Computes `T_eff = (trigger_pts_ms + latency_offset_ms) mod duration_ms` on monotonic ticks, handling negative VMS latency offsets across EOF wrap (`curr_pts < prev_pts`) and `loop_interval` cadences without wall-clock drift.
+
+<ZoomableDiagram title="Circular PTS Crossing & Loop Cadence State Machine">
+
+~~~mermaid
+flowchart TD
+  T[Tick prev_pts to curr_pts] --> W{curr_pts < prev_pts?}
+  W -->|No| N{prev_pts < T_eff <= curr_pts?}
+  W -->|Yes EOF Wrap| R{T_eff > prev_pts OR T_eff <= curr_pts?}
+  N -->|Yes| C{loop_count % loop_interval == 0?}
+  R -->|Yes| C
+  C -->|Yes| F[Encode 26/34/35/37-Bit Parity & Dispatch USB CDC]
+~~~
+
+</ZoomableDiagram>

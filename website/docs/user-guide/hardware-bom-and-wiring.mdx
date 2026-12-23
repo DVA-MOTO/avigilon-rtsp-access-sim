@@ -1,0 +1,59 @@
+---
+sidebar_position: 1
+title: Parts Needed & Hardware Wiring
+---
+import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
+
+# Parts Needed & Dual-Panel Isolated Wiring
+
+## Parts Needed
+
+- **Unity or Alta video and access software and hardware** (`MP1501` / `OP-CR-SDC`), Micro-USB data cable, and 6-conductor reader wire (`Red, Black, White, Green, Brown, Blue`)
+- **Raspberry Pi Pico:** [https://a.co/d/08L9R5Rc](https://a.co/d/08L9R5Rc) — Amazon Search: `Raspberry Pi Pico Microcontroller Development Board Based on Raspberry Pi RP2040 Chip,Dual-Core ARM Cortex M0+ Processor With Pre-Soldered Header`
+- **Expansion Board:** [https://a.co/d/0j8fKHdo](https://a.co/d/0j8fKHdo) — Amazon Search: `GeeekPi Screw Terminal Expansion Board for Raspberry Pi Pico/Pico W, Screw Terminal Block Breakout Module Board with LED`
+- **Isolation Board:** [https://a.co/d/01OztO2h](https://a.co/d/01OztO2h) — Amazon Search: `Optocoupler Isolation Board, 8CH Optocoupler Isolation Module DC 3.3V 5V 8-Channel PNP NPN Low High Level Output Signal Converter`
+
+![Bench Wiring](/img/hardware-wiring-bench.jpg)
+
+<ZoomableDiagram title="Dual-Panel Optical Isolation Schematic">
+
+~~~mermaid
+flowchart TB
+  P3V3[Pico 3V3] --> COM[Octo COM top]
+  GP2[Pico GP2 D0] --> IN1[Octo O1] -.->|Jumper| IN3[Octo O3]
+  GP3[Pico GP3 D1] --> IN2[Octo O2] -.->|Jumper| IN4[Octo O4]
+  OGND[Octo GND bottom] ---|Black| UGND[Unity Reader GND]
+  OUT1[Octo OUT 01] ==>|Green| UD0[Unity D0]
+  OUT2[Octo OUT 02] ==>|White| UD1[Unity D1]
+  OGND ---|Black| AGND[Alta Reader GND]
+  OUT3[Octo OUT 03] ==>|Green| AD0[Alta D0]
+  OUT4[Octo OUT 04] ==>|White| AD1[Alta D1]
+~~~
+
+</ZoomableDiagram>
+
+## Terminal-by-Terminal Wiring (6-Conductor Cable)
+
+~~~text
+--- 1. CONTROL SIDE: GeeekPi Pico Board > 8CH Optocoupler Input (Top) ---
+Pico 3V3 > Octo COM (top)
+Pico GP2 (Reader 1 D0) > Octo O1 (IN 01) AND jumper to Octo O3 (IN 03)
+Pico GP3 (Reader 1 D1) > Octo O2 (IN 02) AND jumper to Octo O4 (IN 04)
+Pico VBUS > Disconnected (leave empty)
+Pico GND > Disconnected (leave empty)
+
+--- 2. FIELD SIDE A: Optocoupler Output (Bottom) > Avigilon Unity Access ---
+Octo VCC (bottom) > Disconnected (leave empty)
+Octo GND (bottom) > Unity Access Reader Ground [Black Wire]
+Octo OUT 01 (bottom) > Unity Access D0 [Green Wire]
+Octo OUT 02 (bottom) > Unity Access D1 [White Wire]
+Unity Access VO / +12V [Red Wire] > Disconnected (leave empty & tape off)
+Unity Access LED / Buzzer [Brown & Blue Wires] > Disconnected (leave empty)
+
+--- 3. FIELD SIDE B: Optocoupler Output (Bottom) > Avigilon Alta Access ---
+Octo GND (bottom) > Alta Access Reader Ground [Black Wire]
+Octo OUT 03 (bottom) > Alta Access D0 [Green Wire]
+Octo OUT 04 (bottom) > Alta Access D1 [White Wire]
+Alta Access +12V [Red Wire] > Disconnected (leave empty & tape off)
+Alta Access LED / Buzzer [Brown & Blue Wires] > Disconnected (leave empty)
+~~~

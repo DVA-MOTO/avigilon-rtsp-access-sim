@@ -1,28 +1,49 @@
-# Avigilon RTSP & Access Control Simulator
+# Avigilon Simulator RTSP Streamer and Access
 
-A deterministic, self-healing multi-stream RTSP video server synchronized with presentation-timestamp (PTS) triggered Wiegand and OSDP card reads for **Avigilon Unity Video**, **Avigilon Alta Video**, **HID Mercury MP1501**, and **Avigilon OP-CR-SDC** controllers.
+This allows you to create video loops to stream into Avigilon Unity or Alta and trigger optically isolated card reads to Unity Access and Alta Access at specific timestamps in the video.
 
-## System Components
-1. **MediaMTX RTSP/WebRTC Broker (`bin\mediamtx.exe`)**: Serves constant-frame-rate H.264 RTSP streams to Avigilon Unity Video and Alta Cloud Connectors across seamless video loops.
-2. **Python Orchestrator & PTS Event Scheduler (`AvigilonSimOrchestrator.exe`)**: Normalizes uploaded videos to VMS-compliant H.264 MPEG-TS, supervises isolated GStreamer loop workers, tracks monotonic PTS clocks, and exposes the Web UI and REST/WebSocket API.
-3. **RP2040 Hardware Card Bridge (`bin\avigilon_card_bridge_pico.uf2`)**: Raspberry Pi Pico H microcontroller driving optocoupler-isolated 5V Wiegand (`D0/D1`) outputs and RS-485 OSDP v2.2 frames to physical access control panels.
-4. **Operator Web UI**: Browser dashboard for video scrubbing, millisecond trigger programming, live telemetry, and JSON scenario import/export.
+## Hosted Interactive Documentation (Zero Install / Zero Local Server)
 
-## Top Status Bar Controls & Indicators
-- **`MediaMTX: ONLINE / OFFLINE`**: Shows whether the local RTSP/WebRTC broker is running and reachable. The orchestrator automatically launches and supervises MediaMTX on startup.
-- **`Bridge: CONNECTED / DISCONNECTED / DRY-RUN MODE`**: Shows USB serial connection state to the Raspberry Pi Pico H card bridge. Click **Enable Dry-Run** to test and log scheduled or manual badge reads without physical hardware connected.
-- **`Program Pico` & `Auto-Flash: ON/OFF`**: Automatically detects a brand-new or `BOOTSEL` Raspberry Pi Pico H when plugged into USB and pushes `bin\avigilon_card_bridge_pico.uf2`, or reboots an active Pico into `BOOTSEL` mode over USB for one-click firmware updates.
-- **`Export JSON` & `Import JSON`**: Exports all configured camera streams, access panel targets, and PTS-scheduled card read triggers to `avigilon-simulator-scenario.json` (and restores them on any simulator instance).
+Browse End-User Wiring Guides, Interactive Block Diagrams, and Exhaustive Developer Documentation via GitHub Pages:
+`https://<owner>.github.io/avigilon-rtsp-access-sim/`
 
-## Documentation Index
-- **[Operator User Guide](docs/USER_GUIDE.md)**: Step-by-step guide to uploading videos, scrubbing timelines, programming card reads, calibrating VMS latency offsets, and exporting/importing JSON scenarios.
-- **[Hardware Bridge & Panel Wiring Guide](docs/HARDWARE_SETUP.md)**: Automated and one-click RP2040 firmware flashing plus Wiegand/OSDP wiring for **Mercury MP1501** and **Avigilon OP-CR-SDC** panels.
-- **[Avigilon Unity & Alta VMS Integration Guide](docs/VMS_INTEGRATION.md)**: Registering simulated cameras (ONVIF & manual RTSP), linking doors in Unity/ACM, and configuring NTP time synchronization.
-## Developer & Architecture Documentation
-- **[Developer Onboarding & Cold-Start Guide](CONTRIBUTING.md)**: Clean-host prerequisites, step-by-step local setup, repository layout, and engineering standards.
-- **[System Architecture & Internals Reference](docs/DEVELOPER_ARCHITECTURE.md)**: Container diagram, FFmpeg/GStreamer & PTS data flows, SQLite WAL schema, and self-recovery matrix.
-- **[API Reference, Serial Wire Protocol & Extension Guide](docs/EXTENSION_AND_API_GUIDE.md)**: REST/WebSocket contracts, RP2040 wire protocol, firmware build steps, and extension playbooks.
-## Operations, Diagnostics & Service Management
-- **System Settings & Live Diagnostics Modal**: Click **System Settings** in the Web UI top bar to tail live console logs (`orchestrator.log`), download a `.zip` diagnostic bundle, monitor host RAM/disk and per-process memory, configure ports/ONVIF/COM settings, restart services, or purge the normalized video cache.
-- **Windows System Tray Controller (`AvigilonSimTray.exe`)**: Native tray icon and control window to Start, Stop, or Restart `AvigilonSimMediaMTX` and `AvigilonSimOrchestrator` and open the Web UI or `logs\` folder.
-- **Clean Upgrade & Uninstallation**: `AvigilonSimulator-Setup.exe` automatically stops running services, tray instances, and media workers during upgrades and cleanly removes all binaries, firewall rules, scheduled tasks, and runtime folders on uninstall.
+## Goals
+
+- Allow for demo and testing of video and access control.
+
+## Parts Needed
+
+- **Unity or Alta video and access software and hardware** (`MP1501` / `OP-CR-SDC`)
+- **Raspberry Pi Pico:** https://a.co/d/08L9R5Rc — Amazon Search: `Raspberry Pi Pico Microcontroller Development Board Based on Raspberry Pi RP2040 Chip,Dual-Core ARM Cortex M0+ Processor With Pre-Soldered Header`
+- **Expansion Board:** https://a.co/d/0j8fKHdo — Amazon Search: `GeeekPi Screw Terminal Expansion Board for Raspberry Pi Pico/Pico W, Screw Terminal Block Breakout Module Board with LED`
+- **Isolation Board:** https://a.co/d/01OztO2h — Amazon Search: `Optocoupler Isolation Board, 8CH Optocoupler Isolation Module DC 3.3V 5V 8-Channel PNP NPN Low High Level Output Signal Converter`
+
+![Bench Hardware Setup](assets/hardware-wiring-bench.jpg)
+
+## Dual-Panel Isolated Wiegand Wiring (6-Conductor Cable)
+
+~~~text
+Pico 3V3 > Octo COM (top)
+Pico GP2 (Reader 1 D0) > Octo O1 (IN 01) AND jumper to Octo O3 (IN 03)
+Pico GP3 (Reader 1 D1) > Octo O2 (IN 02) AND jumper to Octo O4 (IN 04)
+Pico VBUS > Disconnected (leave empty)
+Pico GND > Disconnected (leave empty)
+
+Octo VCC (bottom) > Disconnected (leave empty)
+Octo GND (bottom) > Unity Access Reader Ground [Black Wire]
+Octo OUT 01 (bottom) > Unity Access D0 [Green Wire]
+Octo OUT 02 (bottom) > Unity Access D1 [White Wire]
+Unity Access VO / +12V [Red Wire] > Disconnected (leave empty & tape off)
+Unity Access LED / Buzzer [Brown & Blue Wires] > Disconnected (leave empty)
+
+Octo GND (bottom) > Alta Access Reader Ground [Black Wire]
+Octo OUT 03 (bottom) > Alta Access D0 [Green Wire]
+Octo OUT 04 (bottom) > Alta Access D1 [White Wire]
+Alta Access +12V [Red Wire] > Disconnected (leave empty & tape off)
+Alta Access LED / Buzzer [Brown & Blue Wires] > Disconnected (leave empty)
+~~~
+
+## Known Issues
+
+- Leave the Target access panel set to default setting (`1501 Reader 1`). Only one Wiegand target is currently active.
+- May be resource-intensive depending on uploaded clips and quantity being streamed.

@@ -1,0 +1,9 @@
+---
+sidebar_position: 3
+title: RP2040 Firmware & USB CDC
+---
+# RP2040 Firmware Internals & USB CDC Hardening
+
+- **TinyUSB Interrupt Preservation (`firmware/card_bridge/src/wiegand_tx.cpp`):** Global interrupts remain enabled throughout `100 us` Wiegand bit-banging (`2000 us` inter-bit interval) so TinyUSB Start-of-Frame (SOF) servicing does not stall on Windows 11, while `rp2040.wdt_reset()` services the 4000 ms hardware watchdog after every transmitted bit.
+- **USB CDC JSON Protocol (`115200 8N1`):** Supports newline-delimited `PING`, `WIEGAND` (`ch=1` on `GP2`/`GP3`), and `OSDP_RAW` (`GP8`/`GP9`/`GP10`).
+- **Zero-Touch 1200-Baud Flasher (`orchestrator/hardware/pico_flasher.py`):** Opens/closes the Pico COM port at `1200` bps (`DTR=False`) to enter ROM `BOOTSEL` (`RPI-RP2`), treating transient Windows `WinError 31` on CDC detach as an expected transition before streaming `bin/avigilon_card_bridge_pico.uf2`.

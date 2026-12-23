@@ -1,0 +1,39 @@
+:root {
+  --ifm-color-primary: #2563eb;
+  --ifm-code-font-size: 92%;
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #38bdf8;
+  --ifm-background-color: #0b1120;
+  --ifm-navbar-background-color: #0f172a;
+}
+.interactive-explorer {
+  border: 1px solid #1e293b; border-radius: 12px; background: #0f172a; padding: 1.25rem; margin: 1.5rem 0;
+}
+.explorer-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;
+}
+.explorer-node {
+  border: 1px solid #334155; border-radius: 8px; padding: 0.85rem; background: #1e293b; color: #e2e8f0;
+  cursor: pointer; text-align: left; transition: all 0.15s ease;
+}
+.explorer-node:hover { border-color: #38bdf8; transform: translateY(-1px); }
+.explorer-node.active { border-color: #10b981; background: #064e3b; color: #ecfdf5; }
+.explorer-detail { border-top: 1px solid #334155; padding-top: 1rem; color: #cbd5e1; }
+.zoom-diagram-card {
+  border: 1px solid #1e293b; border-radius: 10px; background: #090e1a; margin: 1.25rem 0; overflow: hidden;
+}
+.zoom-diagram-toolbar {
+  display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.85rem;
+  background: #0f172a; border-bottom: 1px solid #1e293b; font-size: 0.82rem; color: #94a3b8;
+}
+.zoom-diagram-btns { display: flex; gap: 0.4rem; }
+.zoom-diagram-btns button {
+  background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 5px;
+  padding: 0.2rem 0.55rem; font-size: 0.78rem; cursor: pointer;
+}
+.zoom-diagram-btns button:hover { border-color: #38bdf8; }
+.zoom-diagram-viewport {
+  overflow: hidden; cursor: grab; padding: 1rem; min-height: 260px; display: flex; align-items: center; justify-content: center;
+}
+.zoom-diagram-viewport:active { cursor: grabbing; }

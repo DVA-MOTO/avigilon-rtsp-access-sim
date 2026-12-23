@@ -1,0 +1,21 @@
+---
+sidebar_position: 4
+title: Watchdog, Branded UAC & Packaging
+---
+import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
+
+# Watchdog Supervision, Branded UAC & Packaging
+
+- **Branded Win32 Self-Elevation (`orchestrator/supervisor/service_control.py`):** Rather than elevating `powershell.exe -Verb RunAs` (which labels the Windows UAC prompt as *Windows PowerShell*), `AvigilonSimTray.exe` invokes `ShellExecuteExW` (`lpVerb="runas"`, `SEE_MASK_NOCLOSEPROCESS`) directly on `AvigilonSimTray.exe --elevated-action <start|stop|restart>`. Embedded Pillow `.ico` bundles (`build/scripts/generate_icons.py`) and Win32 PE `VSVersionInfo` (`build/tray_version_info.txt`) display **Avigilon Simulator Service Control Manager** (`Avigilon Engineering Tools`) with the custom shield icon.
+- **Watchdog Maintenance Coordination:** Operator stops write `data/manual_stop.lock` so `deploy/windows/watchdog-check.ps1` respects intentional maintenance while WinSW supervises unplanned crashes.
+
+<ZoomableDiagram title="ShellExecuteExW Branded UAC Self-Elevation Flow">
+
+~~~mermaid
+flowchart LR
+  UI[Un-Elevated AvigilonSimTray.exe] --> SE[ShellExecuteExW runas AvigilonSimTray.exe --elevated-action]
+  SE --> UAC[Windows UAC: Avigilon Simulator Service Control Manager]
+  UAC --> ADM[Elevated AvigilonSimTray.exe -> WinSW & manual_stop.lock]
+~~~
+
+</ZoomableDiagram>

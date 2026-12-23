@@ -1,0 +1,22 @@
+---
+sidebar_position: 3
+title: Unity & Alta VMS Integration
+---
+import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
+
+# Avigilon Unity & Alta VMS Setup
+
+- **Avigilon Unity Video:** Open **Site Setup -> Connect/Disconnect Devices -> Find Device**, select **Generic RTSP (TCP)**, paste `rtsp://<host-ip>:8554/<slug>` (`:8555` if `MediaGatewayService` holds `8554`), and link the camera to your `MP1501` door in Unity Access.
+- **Avigilon Alta Video:** Add a **Generic RTSP (H.264 / TCP)** stream in Alta Cloud Connector using the host LAN RTSP URL and associate it with your `OP-CR-SDC` entry in Alta Access.
+
+<ZoomableDiagram title="PTS Frame Crossing to Dual Access Controller Sequence">
+
+~~~mermaid
+sequenceDiagram
+  FFmpeg->>VMS: Constant-GOP H.264 RTP/TCP
+  FFmpeg->>Scheduler: Monotonic Loop PTS
+  Scheduler->>Pico: WIEGAND ch=1 pw=100 pi=2000
+  Pico->>Panels: Isolated Pulses OUT 01/02 & OUT 03/04
+~~~
+
+</ZoomableDiagram>

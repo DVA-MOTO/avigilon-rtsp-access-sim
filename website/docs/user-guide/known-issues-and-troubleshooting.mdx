@@ -1,0 +1,16 @@
+---
+sidebar_position: 4
+title: Known Issues & Troubleshooting
+---
+# Known Issues & Troubleshooting
+
+## Known Issues
+
+- **Default Target Access Panel (`1501 Reader 1`):** Leave the Target access panel set to default setting (`1501 Reader 1`). Only one Wiegand target (`Channel 1`) is currently active; simultaneous dual-panel firing for Unity Access and Alta Access is driven via optocoupler channels `O1`/`O2` and `O3`/`O4`.
+- **Resource Intensity:** May be CPU/memory resource-intensive depending on uploaded clips and quantity being streamed concurrently (720p/1080p 15-30 FPS H.264 clips recommended for multi-stream rigs).
+
+## Hardware Wiring Troubleshooting
+
+- **Wrong card number / parity error:** Confirm `GP2 -> O1 -> Panel D0 [Green]` and `GP3 -> O2 -> Panel D1 [White]` are not swapped.
+- **Optocoupler LEDs stay lit while idle:** Confirm `Pico 3V3` lands in `Octo COM (top)` and Pico USB aligns with the GeeekPi `USB` silkscreen outline.
+- **LEDs flash on trigger, zero panel event:** Confirm `Octo GND (bottom)` connects to panel Reader `GND [Black]` and Pulse Width is `100 us`. Never connect `+12V / VO [Red]`.

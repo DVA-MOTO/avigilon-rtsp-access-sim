@@ -32,3 +32,7 @@
 - **EPIC-11 (Pico Flash Handshake, Tray Title & Maintenance Stop):** COMPLETED
 ### Phase 2F - RP2040 Wiegand Firmware Watchdog & USB Stability (EPIC-12)
 - **EPIC-12 (RP2040 Firmware Watchdog & USB CDC Hardening):** COMPLETED
+### Phase 2G - Public GitHub Release & Hosted Docusaurus v3 Portal (EPIC-14)
+- **EPIC-14 (Docusaurus v3 Static Site, Interactive Diagrams & GitHub Pages CI/CD):** IN PROGRESS
+### Phase 2G - Public GitHub Release & Hosted Docusaurus v3 Portal (EPIC-14)
+- **EPIC-14 (Docusaurus v3 Static Site, Interactive Diagrams & GitHub Pages CI/CD):** IN PROGRESS

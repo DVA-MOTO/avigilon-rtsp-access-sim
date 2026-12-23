@@ -1,0 +1,24 @@
+---
+sidebar_position: 1
+title: System Architecture
+---
+import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
+
+# Exhaustive Software & Hardware Architecture
+
+Strictly decoupled across four layers: `web-ui/` (React 18 + TypeScript SPA), `orchestrator/` (Python 3.12 FastAPI + `aiosqlite` WAL database `data/simulator.db`), `MediaMTX` + `FFmpeg` RTSP workers, and `firmware/card_bridge/` (RP2040 PlatformIO C++17 firmware).
+
+<ZoomableDiagram title="Repository Module & Runtime Dependency Graph">
+
+~~~mermaid
+flowchart TD
+  SPA[web-ui React SPA] <--> API[orchestrator/api FastAPI]
+  TRAY[orchestrator/tray_app.py] --> SUP[orchestrator/supervisor WinSW + Branded UAC]
+  API <--> DB[(SQLite WAL simulator.db)]
+  API --> MEDIA[FFmpeg Normalizer + MediaMTX Broker]
+  SCHED[orchestrator/scheduler Circular PTS] <--> DB
+  SCHED --> HW[orchestrator/hardware Codecs + Async Serial + UF2 Flasher]
+  HW <--> FW[firmware/card_bridge RP2040 C++]
+~~~
+
+</ZoomableDiagram>

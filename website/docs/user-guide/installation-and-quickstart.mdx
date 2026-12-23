@@ -1,0 +1,9 @@
+---
+sidebar_position: 2
+title: Installation & Quick Start
+---
+# Installation & Operator Quick Start
+
+1. Run `AvigilonSimulator-Setup.exe` from GitHub Releases to install and start the `AvigilonSimMediaMTX` and `AvigilonSimOrchestrator` Windows Services, configure dynamic ports (`8080` HTTP, `8554` or `8555` RTSP), and launch `AvigilonSimTray.exe`.
+2. Plug in a Raspberry Pi Pico with **Auto-Flash: ON** (or click **Program Pico** in the top bar) to flash `avigilon_card_bridge_pico.uf2` automatically over USB.
+3. Upload an MP4/MKV surveillance clip, step frame-by-frame (`-1f` / `+1f`), verify optocoupler firing via **Fire Card Now (Bench Test)**, click **Capture Frame**, set any VMS latency offset (ms), and click **Add Trigger**.

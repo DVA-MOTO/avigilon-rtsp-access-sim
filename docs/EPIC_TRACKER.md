@@ -64,3 +64,11 @@
 ## EPIC-12: RP2040 Wiegand Bit-Bang Watchdog & USB CDC Stability Hardening
 - **E12-T1** | Inspect and harden irmware/card_bridge/src/wiegand_tx.cpp and ridge_pins.h so wiegand_transmit() validates channels, resets p2040.wdt_reset() on every bit, services USB CDC safely, and never triggers an RP2040 reset during card read bursts | **COMPLETED**
 - **E12-T2** | Recompile in/avigilon_card_bridge_pico.uf2 via PlatformIO, run test suite, and rebuild AvigilonSimulator-Setup.exe | **COMPLETED**
+
+---
+
+## EPIC-14: Public GitHub Repository, Docusaurus v3 Documentation Portal & Interactive Architecture Diagrams
+- **E14-T1** | Harden .gitignore, stage bench wiring asset, and scaffold Docusaurus v3 TypeScript + Mermaid workspace (website/) via CLI | **COMPLETED**
+- **E14-T2** | Implement modular interactive React block-diagram components (InteractiveArchitectureExplorer.tsx, ZoomableDiagram.tsx) and Docusaurus site configuration | **COMPLETED**
+- **E14-T3** | Generate modular End-User (BOM, dual-panel wiring, VMS setup, known issues) and Developer architecture MDX guides inside website/docs/ and verify static build | **COMPLETED**
+- **E14-T4** | Add GitHub Pages workflow (.github/workflows/deploy-docs.yml), push public repo via gh, activate Pages hosting, and publish 1.0.0 installer release | **COMPLETED**
