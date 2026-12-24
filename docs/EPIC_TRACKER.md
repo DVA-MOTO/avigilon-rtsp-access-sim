@@ -78,3 +78,8 @@
 ## EPIC-15: GitHub Pages Audit Remediation — Mermaid v10 Runtime Fix & Exhaustive Engineering Doc Sync
 - **E15-T1** | Pin mermaid@10.9.3 for @docusaurus/theme-mermaid@3.7.0 CJS/ESM compatibility, quote Mermaid node labels, and purge unused scaffold assets | **COMPLETED**
 - **E15-T2** | Sync full repository docs/*.md specifications into website/docs/, normalize clickable README.md links, verify build, and redeploy Pages | **COMPLETED**
+
+---
+
+## EPIC-16: Repository Hygiene & Deprecated File Cleanup
+- **E16-T1** | Remove one-off Docusaurus migration scripts (sync_docusaurus_docs.py, udit_fix_portal.py), stock website/README.md, and empty scaffold directories | **COMPLETED**

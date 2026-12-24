@@ -39,3 +39,6 @@
 
 ### Phase 2H - Portal Audit Remediation & Mermaid Runtime Fix (EPIC-15)
 - **EPIC-15 (Mermaid 10.9 Runtime Pin, Boilerplate Cleanup & Full Engineering Doc Merge):** COMPLETED
+
+### Phase 2I - Repository Hygiene & Clutter Audit (EPIC-16)
+- **EPIC-16 (Deprecated Migration Script & Boilerplate Cleanup):** COMPLETED
