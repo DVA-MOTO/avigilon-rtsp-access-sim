@@ -85,3 +85,4 @@
 - **E16-T1** | Remove one-off Docusaurus migration scripts (sync_docusaurus_docs.py, udit_fix_portal.py), stock website/README.md, and empty scaffold directories | **COMPLETED**
 - **E16-T2** | Purge unreferenced Vite starter assets in web-ui/, align orchestrator/serial_bridge/ module paths in Docusaurus portal, and verify full test/build suite | **COMPLETED**
 - **E16-T3** | Verify active call-sites (mediamtx_supervisor.py, win32_power.py), wire branded avicon.ico + title in web-ui/index.html, remove stock avicon.svg, and add pytest.ini | **COMPLETED**
+- **E16-T4** | Rebuild offline installer & portable ZIP (package-release.ps1) with cleaned WebUI assets and upload via gh release upload v1.0.0 --clobber | **COMPLETED**
