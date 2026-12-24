@@ -72,3 +72,9 @@
 - **E14-T2** | Implement modular interactive React block-diagram components (InteractiveArchitectureExplorer.tsx, ZoomableDiagram.tsx) and Docusaurus site configuration | **COMPLETED**
 - **E14-T3** | Generate modular End-User (BOM, dual-panel wiring, VMS setup, known issues) and Developer architecture MDX guides inside website/docs/ and verify static build | **COMPLETED**
 - **E14-T4** | Add GitHub Pages workflow (.github/workflows/deploy-docs.yml), push public repo via gh, activate Pages hosting, and publish 1.0.0 installer release | **COMPLETED**
+
+---
+
+## EPIC-15: GitHub Pages Audit Remediation — Mermaid v10 Runtime Fix & Exhaustive Engineering Doc Sync
+- **E15-T1** | Pin mermaid@10.9.3 for @docusaurus/theme-mermaid@3.7.0 CJS/ESM compatibility, quote Mermaid node labels, and purge unused scaffold assets | **COMPLETED**
+- **E15-T2** | Sync full repository docs/*.md specifications into website/docs/, normalize clickable README.md links, verify build, and redeploy Pages | **COMPLETED**

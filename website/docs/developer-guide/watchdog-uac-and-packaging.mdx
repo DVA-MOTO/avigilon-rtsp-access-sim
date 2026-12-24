@@ -13,9 +13,9 @@ import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
 
 ~~~mermaid
 flowchart LR
-  UI[Un-Elevated AvigilonSimTray.exe] --> SE[ShellExecuteExW runas AvigilonSimTray.exe --elevated-action]
-  SE --> UAC[Windows UAC: Avigilon Simulator Service Control Manager]
-  UAC --> ADM[Elevated AvigilonSimTray.exe -> WinSW & manual_stop.lock]
+  UI["Un-Elevated AvigilonSimTray.exe"] --> SE["ShellExecuteExW(runas, AvigilonSimTray.exe)"]
+  SE --> UAC["Windows UAC: Avigilon Simulator Service Control Manager"]
+  UAC --> ADM["Elevated Worker -> WinSW & manual_stop.lock"]
 ~~~
 
 </ZoomableDiagram>

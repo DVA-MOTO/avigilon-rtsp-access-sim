@@ -14,12 +14,12 @@ import ZoomableDiagram from '@site/src/components/ZoomableDiagram';
 
 ~~~mermaid
 flowchart TD
-  T[Tick prev_pts to curr_pts] --> W{curr_pts < prev_pts?}
-  W -->|No| N{prev_pts < T_eff <= curr_pts?}
-  W -->|Yes EOF Wrap| R{T_eff > prev_pts OR T_eff <= curr_pts?}
-  N -->|Yes| C{loop_count % loop_interval == 0?}
-  R -->|Yes| C
-  C -->|Yes| F[Encode 26/34/35/37-Bit Parity & Dispatch USB CDC]
+  T["Tick: prev_pts to curr_pts"] --> W{"curr_pts < prev_pts?"}
+  W -->|"No"| N{"prev_pts < T_eff <= curr_pts?"}
+  W -->|"Yes (EOF Wrap)"| R{"T_eff > prev_pts OR T_eff <= curr_pts?"}
+  N -->|"Yes"| C{"Every N Loops Match?"}
+  R -->|"Yes"| C
+  C -->|"Yes"| F["Encode 26/34/35/37-Bit Parity & Dispatch USB CDC"]
 ~~~
 
 </ZoomableDiagram>

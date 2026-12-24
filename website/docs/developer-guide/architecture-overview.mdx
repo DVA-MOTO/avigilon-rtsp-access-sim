@@ -12,13 +12,161 @@ Strictly decoupled across four layers: `web-ui/` (React 18 + TypeScript SPA), `o
 
 ~~~mermaid
 flowchart TD
-  SPA[web-ui React SPA] <--> API[orchestrator/api FastAPI]
-  TRAY[orchestrator/tray_app.py] --> SUP[orchestrator/supervisor WinSW + Branded UAC]
-  API <--> DB[(SQLite WAL simulator.db)]
-  API --> MEDIA[FFmpeg Normalizer + MediaMTX Broker]
-  SCHED[orchestrator/scheduler Circular PTS] <--> DB
-  SCHED --> HW[orchestrator/hardware Codecs + Async Serial + UF2 Flasher]
-  HW <--> FW[firmware/card_bridge RP2040 C++]
+  SPA["web-ui/ (React 18 + TypeScript)"] <--> API["orchestrator/api/ (FastAPI)"]
+  TRAY["orchestrator/tray_app.py"] --> SUP["orchestrator/supervisor/ (WinSW + Branded UAC)"]
+  API <--> DB[("SQLite WAL (simulator.db)")]
+  API --> MEDIA["FFmpeg Normalizer + MediaMTX Broker"]
+  SCHED["orchestrator/scheduler/ (Circular PTS)"] <--> DB
+  SCHED --> HW["orchestrator/hardware/ (Codecs + Serial + UF2 Flasher)"]
+  HW <--> FW["firmware/card_bridge/ (RP2040 C++17)"]
 ~~~
 
 </ZoomableDiagram>
+---
+
+## Detailed Engineering & Operational Reference
+
+## 1. Container & Subsystem Architecture
+
+    +-----------------------------------------------------------------------------------+
+    | Windows Host (WinSW Background Services or Portable Mode)                         |
+    |                                                                                   |
+    |  +-------------------------+   HTTP/WS (8080*)   +-----------------------------+  |
+    |  | Operator Browser (React)| &lt;-----------------> | FastAPI Control Plane       |  |
+    |  +-------------------------+                     | (orchestrator/api/*)        |  |
+    |                                                  +------+--------+-------+-----+  |
+    |                                                         |        |       |        |
+    |  +-------------------------+   15ms PTS Loop     +------v---+ +--v----+ +v-----+  |
+    |  | GStreamer Loop Workers  | ------------------> | Event    | |SQLite | |ONVIF |  |
+    |  | (Win32 Job Objects)     |                     | Scheduler| |WAL DB | |Svc   |  |
+    |  +------------+------------+                     +----+-----+ +-------+ +------+  |
+    |               | RTSP/TCP Push                         |                           |
+    |               v                                       v                           |
+    |  +-------------------------+   REST API          +-----------------------------+  |
+    |  | MediaMTX RTSP/WebRTC    | &lt;------------------ | HardwareBridgeDriver +      |  |
+    |  | Broker (8554/8555*)     |  HealthWatchdog     | PicoFlasher (USB / UF2)     |  |
+    |  +------------+------------+                     +--------------+--------------+  |
+    +---------------|-------------------------------------------------|-----------------+
+                    | RTSP/RTP (H.264, Fixed GOP)                     v
+                    v                                  +-----------------------------+
+      +---------------------------+                    | Raspberry Pi Pico H (RP2040)|
+      | Avigilon Unity Video /    |                    +------+---------------+------+
+      | Alta Cloud Connector      |           Wiegand D0/D1   |               | OSDP RS-485
+      +---------------------------+                           v               v
+                                                       +-----------------------------+
+                                                       | Mercury MP1501 / OP-CR-SDC  |
+                                                       +-----------------------------+
+
+## 2. Core Runtime Pipelines
+
+### Media Normalization & Seamless RTSP Looping (`orchestrator/media/`)
+1. `media_prober.py` inspects uploaded clips with `ffprobe` and transcodes them via `ffmpeg` into `data/normalized_cache/&lt;slug>_&lt;hash>.ts` (`libx264 -preset veryfast -tune zerolatency -profile:v high -level 4.1 -pix_fmt yuv420p -bf 0 -g &lt;fps> -keyint_min &lt;fps> -sc_threshold 0`).
+2. `pipeline_builder.py` and `stream_worker.py` run `gst-launch-1.0` with `multifilesrc loop=true ! tsdemux ! h264parse config-interval=-1 ! rtspclientsink protocols=tcp`. Looping occurs inside the pipeline so Avigilon Unity/Alta never see an RTSP `TEARDOWN`.
+
+### Circular PTS Clock & Event Scheduler (`orchestrator/scheduler/`)
+1. Each `StreamWorker` computes monotonic elapsed time from `loop_epoch_monotonic`: `loop_index = int(elapsed_ms // duration_ms)` and `current_pts_ms = elapsed_ms % duration_ms`.
+2. `pts_clock.py` wraps negative/positive latency offsets modulo `duration_ms` (`(trigger_pts_ms + latency_offset_ms) % duration_ms`) and `EventScheduler` evaluates crossings every `15ms`, deduplicating `(event_id, fired_loop)`.
+
+## 3. SQLite WAL Schema (`orchestrator/storage/database.py`)
+
+File: `data/simulator.db` (`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;`).
+- **`streams`**: `id PK`, `slug UNIQUE`, `name`, `video_path`, `duration_ms`, `target_fps`, `gop_seconds`, `enabled`
+- **`panel_targets`**: `id PK`, `name`, `panel_model`, `reader_port`, `protocol`, `hardware_channel`, `osdp_address`, `pulse_width_us`, `pulse_interval_us`
+- **`scheduled_events`**: `id PK`, `stream_id FK`, `panel_target_id FK`, `label`, `trigger_pts_ms`, `latency_offset_ms`, `credential_format`, `facility_code`, `card_number`, `raw_hex`, `loop_interval`, `enabled`
+- **`trigger_audit_log`**: `id AUTOINCREMENT PK`, `event_id`, `stream_slug`, `panel_target_name`, `protocol`, `credential_summary`, `pts_ms`, `loop_index`, `status`, `detail`, `fired_at`
+
+## 4. Fault-Tolerance & Self-Recovery Matrix
+
+| Layer | Failure Mode | Recovery Mechanism | Module |
+| :--- | :--- | :--- | :--- |
+| **Services** | Orchestrator / MediaMTX crash or hang | WinSW restarts in `2-3s`; `AvigilonSimWatchdog` probes `/healthz` & `/v3/paths/list` every `60s` | `deploy/windows/*.xml`, `watchdog-check.ps1` |
+| **Children** | Orphaned `gst-launch-1.0` / `mediamtx.exe` | Win32 Kernel Job Object (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`) | `stream_worker.py`, `mediamtx_supervisor.py` |
+| **Worker** | Single pipeline exit or `0` RTP bytes (`6s`) | Isolated worker restart with exponential backoff (`1s..30s`) | `stream_worker.py`, `health_watchdog.py` |
+| **Serial** | USB unplugged or COM port renumbered | `1.0s` `PING` heartbeat + USB VID:PID & `serial_number` auto-reconnect | `bridge_driver.py` |
+| **Firmware** | RP2040 lockup | `rp2040.wdt_begin(500)` hardware watchdog; boot pins `LOW` (High-Z idle) | `firmware/card_bridge/src/main.cpp` |
+| **Ports** | Host service holds `8080`/`8554`/`8000` | Pre-bind socket probe + dynamic fallback (`data/active_ports.json`) | `port_manager.py` |
+## 5. Non-Blocking Transcoding & Native Service Tray (`EPIC-6` & `EPIC-7`)
+- **Non-Blocking FFmpeg Normalization (`media_prober.py` & `stream_manager.py`)**: `POST /api/streams` validates slug uniqueness (`409 Conflict` on duplicates), probes duration via `ffprobe`, persists the stream record, and launches `start_stream_background()`. FFmpeg emits `-progress pipe:1` (`out_time_us`), which `StreamManager` exposes as `transcoding: &#123;slug: pct&#125;` over `/ws/telemetry`.
+- **Continuous Loop Framing (`pipeline_builder.py`)**: `multifilesrc loop=true do-timestamp=true ! tsdemux ! h264parse config-interval=-1 ! video/x-h264,stream-format=byte-stream,alignment=au` maintains monotonic running timestamps across infinite loop wraps while `&lt;video loop>` loops browser previews continuously.
+- **Native Service Tray (`orchestrator/tray_app.py` & `supervisor/service_control.py`)**: `AvigilonSimTray.exe` renders a Win32 `Shell_NotifyIconW` tray icon and `tkinter` control window to Start, Stop, and Restart `AvigilonSimMediaMTX` and `AvigilonSimOrchestrator` (supporting both WinSW Windows Services with UAC elevation and Portable processes).
+## 6. System Settings, Live Console & MediaMTX Auto-Recovery (EPIC-8 & EPIC-9)
+- orchestrator/supervisor/diagnostics.py captures a 500-line LogRingBufferHandler, Win32 memory/process metrics, persistent data/simulator_settings.json, cache purge, and .zip diagnostic bundle export.
+- HealthWatchdog triggers on_mediamtx_down after 3 consecutive probe failures to automatically respawn mediamtx.exe or restart AvigilonSimMediaMTX.
+
+
+## 7. Installer Lifecycle & Single-Instance Tray Guard (`EPIC-10`)
+- **Single-Instance Tray Mutex (`orchestrator/tray_app.py`)**: Acquires `Local\AvigilonSimTraySingleInstanceMutex` via `CreateMutexW` on startup (`ERROR_ALREADY_EXISTS` exits immediately) so duplicate tray icons cannot spawn.
+- **Pre-Install / Pre-Uninstall Process Termination (`build/installer.iss` & `deploy/windows/uninstall-services.ps1`)**: Inno Setup's `PrepareToInstall` and `InitializeUninstall` `[Code]` hooks stop `AvigilonSimOrchestrator` and `AvigilonSimMediaMTX` services and terminate `AvigilonSimTray.exe`, `AvigilonSimOrchestrator.exe`, `gst-launch-1.0.exe`, and `mediamtx.exe` prior to file operations, while `[UninstallDelete]` removes runtime `data\`, `logs\`, `media_library\`, and `runtime\` directories.
+---
+
+## Phase 2 Architecture Refinements
+
+### 1. Real-Time Paced RTSP Publisher (UDP/TCP Compatibility)
+MediaMTX requires active inboundBytes and in-band SPS/PPS headers to successfully negotiate UDP RTP with VMS clients like Avigilon Unity Video. The publisher pipeline was migrated from GStreamer multifilesrc to a real-time FFmpeg stream copy (
+fmpeg -re -stream_loop -1 -c:v copy -bsf:v h264_mp4toannexb) to guarantee 1.0x frame pacing and prevent packetization-mode=0 rejection errors.
+
+### 2. Base64 -EncodedCommand for UAC Service Control
+Elevating PowerShell commands via Start-Process -Verb RunAs introduces severe quoting and tokenization hazards when paths contain spaces (e.g., C:\Program Files\AvigilonSimulator). All Service Control Manager actions (start, stop, 
+estart) are now serialized to UTF-16LE Base64 strings and executed via powershell.exe -EncodedCommand for bulletproof execution.
+
+### 3. USB CDC BOOTSEL Disconnect Handling (WinError 31)
+When sending a 1200-baud DTR reset to trigger the RP2040 BOOTSEL mode on Windows (usbser.sys), the microcontroller immediately detaches from the USB bus. This raises a PermissionError (ERROR_GEN_FAILURE / WinError 31). The PicoFlasher explicitly catches this specific Win32 error as an expected success state and yields to the RPI-RP2 mass-storage mounting routine.
+
+### 4. MediaMTX v1.21.4 Telemetry Adaptation
+MediaMTX v1.21+ reports incoming stream traffic under the inboundBytes JSON key rather than ytesReceived. The HealthWatchdog falls back across both keys to prevent false-positive stall detections that would otherwise continuously restart healthy streams.
+
+---
+
+## 1. REST & WebSocket Endpoints
+
+### System, Ports & Pico Flasher (`orchestrator/api/routes_system.py`)
+- `GET /healthz`: Returns `&#123; status, db_integrity, mediamtx_reachable, active_streams, ports &#125;`.
+- `GET /api/ports`: Returns active `PortAllocation` (`http_port`, `rtsp_port`, `rtp_udp_port`, `webrtc_port`, `mediamtx_api_port`, `reassigned`).
+- `GET /api/telemetry`: Returns live snapshot of `ports`, `bridge`, `flasher`, `watchdog`, and `streams`.
+- `POST /api/bridge/dry-run` (`&#123;"enabled": bool&#125;`): Toggles software-only `DRY_RUN` card read simulation.
+- `POST /api/bridge/flash`: Triggers 1200-bps DTR `BOOTSEL` reset (if connected) and copies `avigilon_card_bridge_pico.uf2` to `RPI-RP2`.
+- `POST /api/bridge/auto-flash` (`&#123;"enabled": bool&#125;`): Enables/disables background `1.5s` auto-flashing of blank/BOOTSEL RP2040 drives.
+- `WS /ws/telemetry`: Pushes `&#123;"type": "telemetry", ...&#125;` every `250ms` and `&#123;"type": "trigger_audit", "record": ...&#125;` immediately on card read.
+
+### Streams & Scenario Portability (`orchestrator/api/routes_streams.py`)
+- `GET /api/media-files` & `POST /api/media-files/upload`: Lists or uploads sanitized `.mp4`/`.mkv` clips into `media_library/`.
+- `GET /api/streams`, `POST /api/streams`, `PATCH /api/streams/&#123;id&#125;`, `DELETE /api/streams/&#123;id&#125;`, `POST /api/streams/&#123;id&#125;/restart`: Manages RTSP stream lifecycle.
+- `GET /api/streams/&#123;id&#125;/preview.mp4`: Serves browser-playable MP4 for HTML5 `&lt;video>` timeline scrubbing.
+- `GET /api/scenario/export` & `POST /api/scenario/import`: Exports or atomically imports complete JSON scenarios (`panel_targets`, `streams`, `events`).
+
+### Targets, Events & Audit (`orchestrator/api/routes_events.py`)
+- `GET /api/targets` & `POST /api/targets`: Lists or creates Mercury MP1501 / Avigilon OP-CR-SDC reader targets.
+- `GET /api/events`, `POST /api/events`, `DELETE /api/events/&#123;id&#125;`, `POST /api/events/&#123;id&#125;/fire`: Manages PTS triggers and hot-reloads `EventScheduler`.
+- `POST /api/trigger/manual`: Immediately fires a credential bench test.
+- `GET /api/audit?limit=50`: Queries persisted records from `trigger_audit_log`.
+
+## 2. RP2040 USB CDC Wire Protocol (`115200 bps`, `\n`-terminated)
+
+- `PING` -> `PONG avigilon-bridge-1.0.0` (resets `500ms` hardware watchdog).
+- `WIEGAND &lt;ch> &lt;pw_us> &lt;pi_us> &lt;bits>` -> `OK WIEGAND` (pulses optocoupler `D0`/`D1` on channel `1..4`, `GP2..GP9`).
+- `OSDP_RAW &lt;addr> &lt;hex>` -> `OK OSDP` (asserts RS-485 `DE` on `GP14` and transmits on UART1 `GP12`/`GP13` at `9600 bps`).
+- `WDT &lt;ms>` -> `OK WDT` (updates RP2040 watchdog timeout).
+
+### Building Firmware (`firmware/card_bridge/`)
+    Set-Location "C:\dev\avigilon-rtsp-access-sim\firmware\card_bridge"
+    pio run
+    Copy-Item ".pio\build\pico\firmware.uf2" "..\..\bin\avigilon_card_bridge_pico.uf2" -Force
+
+## 3. Feature Extension Playbooks
+
+### Adding a New Wiegand Format
+1. Add encoder & bounds validation in `orchestrator/serial_bridge/codecs.py` (`encode_credential()`).
+2. Add format literal to `CredentialFormat` in `orchestrator/storage/models.py` and `web-ui/src/types.ts`.
+3. Add `&lt;option>` in `web-ui/src/components/TimelineEditor.tsx` and run `npm run build` in `web-ui/`.
+4. Add unit tests in `tests/test_codecs_and_osdp.py` and run `pytest -v`.
+
+### Debugging Playbook
+- **Runtime Logs:** Tail `logs\orchestrator.log` for FFmpeg stderr, port reassignments, and serial reconnects.
+- **GStreamer Verbosity:** Set `$env:GST_DEBUG = "3,rtspclientsink:5"` before running `.\Run-DevSimulator.ps1`.
+- **Resolved Ports:** Inspect `data\active_ports.json` or `GET http://127.0.0.1:8080/api/ports`.
+## 4. Transcode Telemetry & Native Service Control Contracts (`EPIC-6` & `EPIC-7`)
+- `WS /ws/telemetry` includes `"transcoding": &#123;"&lt;slug>": &lt;0..100>&#125;` while FFmpeg normalization runs in the background.
+- `GET /api/streams` and `POST /api/streams` return `"transcoding_pct"` (`1..100` or `null`) and reject duplicate slugs immediately with HTTP `409 Conflict`.
+- `orchestrator/tray_app.py` is compiled via PyInstaller (`--onefile --windowed`) into `AvigilonSimTray.exe` by `build/package-release.ps1` and registered in Start Menu + Common Startup by `build/installer.iss`.
+## 5. System Diagnostics & Settings Endpoints (EPIC-8)
+- GET /api/system/metrics, GET /api/system/logs?limit=250&level=ALL|WARN_ERR|STREAMS|BRIDGE, GET /api/system/diagnostic-bundle, GET/POST /api/system/settings, POST /api/system/cache/purge, POST /api/system/services/&#123;start|stop|restart&#125;.

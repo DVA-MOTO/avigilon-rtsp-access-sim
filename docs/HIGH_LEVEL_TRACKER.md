@@ -36,3 +36,6 @@
 - **EPIC-14 (Docusaurus v3 Static Site, Interactive Diagrams & GitHub Pages CI/CD):** IN PROGRESS
 ### Phase 2G - Public GitHub Release & Hosted Docusaurus v3 Portal (EPIC-14)
 - **EPIC-14 (Docusaurus v3 Static Site, Interactive Diagrams & GitHub Pages CI/CD):** IN PROGRESS
+
+### Phase 2H - Portal Audit Remediation & Mermaid Runtime Fix (EPIC-15)
+- **EPIC-15 (Mermaid 10.9 Runtime Pin, Boilerplate Cleanup & Full Engineering Doc Merge):** COMPLETED
