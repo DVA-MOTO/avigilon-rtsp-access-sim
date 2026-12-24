@@ -17,7 +17,7 @@ flowchart TD
   API <--> DB[("SQLite WAL (simulator.db)")]
   API --> MEDIA["FFmpeg Normalizer + MediaMTX Broker"]
   SCHED["orchestrator/scheduler/ (Circular PTS)"] <--> DB
-  SCHED --> HW["orchestrator/hardware/ (Codecs + Serial + UF2 Flasher)"]
+  SCHED --> HW["orchestrator/serial_bridge/ (Codecs + Serial + UF2 Flasher)"]
   HW <--> FW["firmware/card_bridge/ (RP2040 C++17)"]
 ~~~
 

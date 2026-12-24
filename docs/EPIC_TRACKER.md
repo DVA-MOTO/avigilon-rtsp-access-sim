@@ -83,3 +83,4 @@
 
 ## EPIC-16: Repository Hygiene & Deprecated File Cleanup
 - **E16-T1** | Remove one-off Docusaurus migration scripts (sync_docusaurus_docs.py, udit_fix_portal.py), stock website/README.md, and empty scaffold directories | **COMPLETED**
+- **E16-T2** | Purge unreferenced Vite starter assets in web-ui/, align orchestrator/serial_bridge/ module paths in Docusaurus portal, and verify full test/build suite | **COMPLETED**
